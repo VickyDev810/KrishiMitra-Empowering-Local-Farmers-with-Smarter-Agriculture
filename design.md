@@ -9,79 +9,68 @@ KrishiMitra is a distributed agricultural intelligence system that provides pers
 ### System Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                      Farm Layer (Multiple Farms)                │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Farm IoT Sensor (Solar-Powered)                         │   │
-│  │  - pH, NPK, Moisture, Temperature, Organic Carbon, EC    │   │
-│  │  - Sensor_ID: Unique identifier                          │   │
-│  │  - LoRa_Adapter: Long-range wireless communication       │   │
-│  │  - Solar panel + battery (power management)              │   │
-│  │  - Sampling: Every 30 minutes                            │   │
-│  └──────────────────────────────────────────────────────────┘   │
-│                            ↓ LoRa (up to 10km)                  │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│                    Village Server (Edge Layer)                  │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Data Aggregation & Local Processing                     │   │
-│  │  - LoRa gateway for multiple sensors                     │   │
-│  │  - Local data storage and caching                        │   │
-│  │  - Solar-powered with battery backup                     │   │
-│  │  - Cellular/WiFi connectivity to Central_Server          │   │
-│  │  - Data_Sync_Module: Bidirectional sync                  │   │
-│  └──────────────────────────────────────────────────────────┘   │
-│                     ↓ Cellular/Internet                         │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│                  Central Server (Cloud Layer)                   │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Multi-Agent AI System                                   │   │
-│  │  ┌────────────┬──────────┬──────────┬──────────┐         │   │
-│  │  │ Krishi_    │  Bhoomi  │  Mausam  │ Vyapaar  │         │   │
-│  │  │ Sahayak    │  (Soil)  │ (Climate)│ (Market) │         │   │
-│  │  └────────────┴──────────┴──────────┴──────────┘         │   │
-│  │                                                          │   │
-│  │  Phone_Interface (Telephony System)                      │   │
-│  │  - Speech recognition (local languages)                  │   │
-│  │  - Speech synthesis (local languages)                    │   │
-│  │  - Call routing and session management                   │   │
-│  │                                                          │   │
-│  │  Data Processing & Storage                               │   │
-│  │  - Sensor data aggregation from multiple villages        │   │
-│  │  - AI model inference and recommendation generation      │   │
-│  │  - SMS notification system                               │   │
-│  │  - Community learning and knowledge accumulation         │   │
-│  └──────────────────────────────────────────────────────────┘   │
-│                            ↓ Phone Network                      │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│                      Farmer Interface                           │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Phone Call (Voice Interaction)                          │   │
-│  │  - Dial KrishiMitra phone number                         │   │
-│  │  - Speak Sensor_ID or phone number for authentication    │   │
-│  │  - Voice query in local language                         │   │
-│  │  - Receive voice recommendations                         │   │
-│  │  - Optional SMS summary with key recommendations         │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         KrishiMitra Ecosystem                           │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  ┌─────────────────────┐  ┌──────────────────┐  ┌──────────────────┐    │
+│  │  Physical Booth     │  │ Mobile App       │  │ Voice Call       │    │
+│  │  System             │  │                  │  │ System           │    │
+│  ├─────────────────────┤  ├──────────────────┤  ├──────────────────┤    │
+│  │ Voice Interface     │  │ Mobile AI        │  │ IVR System       │    │
+│  │ (Multilingual)      │  │ Interface        │  │ (Multilingual)   │    │
+│  │                     │  │ (Multilingual)   │  │                  │    │
+│  ├─────────────────────┤  ├──────────────────┤  ├──────────────────┤    │
+│  │ Multi-Agent AI      │◄─┼─► Shared AI      │◄─┼─► Telephony      │    │
+│  │ System              │  │    Agent Layer   │  │    Gateway       │    │
+│  │ ┌────────┬────────┐ │  │ ┌────────┬─────┐ │  │                  │    │
+│  │ │Krishi_ │ Bhoomi │ │  │ │Krishi_ │Bhoomi│ │  │ Speech Engine   │    │
+│  │ │Sahayak │        │ │  │ │Sahayak │     │ │  │ (ASR/TTS)        │    │
+│  │ └────────┴────────┘ │  │ └────────┴─────┘ │  │                  │    │
+│  │ ┌────────┬────────┐ │  │ ┌────────┬─────┐ │  │ Call Router      │    │
+│  │ │ Mausam │Vyapaar │ │  │ │ Mausam │Vyap.│ │  │ & Queue Mgr      │    │
+│  │ └────────┴────────┘ │  │ └────────┴─────┘ │  │                  │    │ 
+│  ├─────────────────────┤  ├──────────────────┤  ├──────────────────┤    │
+│  │ Edge AI Unit        │  │ On-Device AI     │  │ Session Manager  │    │ 
+│  │ (Jetson/RPi)        │  │ (Lite Models)    │  │                  │    │
+│  ├─────────────────────┤  ├──────────────────┤  ├──────────────────┤    │
+│  │ Hardware Layer      │  │ Mobile           │  │ DTMF Handler     │    │
+│  │ • Soil Sensors      │  │ Notification     │  │                  │    │
+│  │ • Touch Display     │  │ Service          │  │                  │    │
+│  │ • Thermal Printer   │  │ • Push Notifs    │  │                  │    │
+│  │ • Solar Power       │  │ • Alert Mgmt     │  │                  │    │
+│  ├─────────────────────┤  ├──────────────────┤  ├──────────────────┤    │ 
+│  │ Data Sync Module    │  │ Offline Cache    │  │ Call Analytics   │    │ 
+│  └─────────────────────┘  └──────────────────┘  └──────────────────┘    │
+│           │                        │                      │             │
+│           └────────────────────────┼──────────────────────┘             │
+│                                    │                                    │
+│                    ┌───────────────▼──────────────┐                     │
+│                    │   Cloud Sync & Services      │                     │
+│                    │ • Data Synchronization       │                     │
+│                    │ • Model Updates              │                     │
+│                    │ • Notification Dispatch      │                     │
+│                    │ • Analytics & Learning       │                     │
+│                    │ • Translation Services       │                     │
+│                    │ • Telephony Integration      │                     │
+│                    │ • Call Routing & Recording   │                     │
+│                    └──────────────────────────────┘                     │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Design Rationale
 
-**Distributed Architecture**: Separates data collection (farm sensors), aggregation (village servers), and AI processing (central server) to optimize for reliability, scalability, and cost-effectiveness. This three-tier architecture allows farms to operate independently while benefiting from centralized intelligence.
+**Multi-Agent Architecture**: Chosen to provide specialized expertise in different agricultural domains while maintaining a unified user interface. This allows for modular development and easier maintenance of domain-specific knowledge. The same agent architecture is shared between booth, mobile, and voice call interfaces for consistency.
 
-**LoRa Communication**: Long-range, low-power wireless protocol enables sensors to communicate over distances up to 10km without requiring internet connectivity at each farm. This is critical for rural areas where infrastructure is limited.
+**Edge-First Design**: All AI processing occurs locally to ensure functionality in areas with poor connectivity, which is common in rural farming communities. Both booth and mobile systems support offline operation with intelligent synchronization.
 
-**Phone-Based Interface**: Eliminates the need for physical infrastructure at each farm or village. Farmers can access the system from any phone, removing barriers related to literacy, technology access, and physical mobility.
+**Voice-First Interface**: Eliminates literacy and technology barriers, making the system accessible to all farmers regardless of education level. Extended to mobile with multilingual support and to traditional phone calls via IVR for maximum accessibility.
 
-**Edge + Cloud Hybrid**: Village servers provide local data aggregation and caching for resilience, while the central server runs computationally intensive AI models and coordinates across multiple villages for community learning.
-
-**Solar Power at Multiple Layers**: Both farm sensors and village servers operate on solar power, ensuring energy independence in areas with unreliable grid electricity.
+**Multi-Channel Deployment Model**: 
+- **Physical booths** provide comprehensive services including soil analysis
+- **Mobile apps** extend AI assistance to smartphone users with offline capabilities
+- **Voice calls** enable access for feature phone users and those preferring traditional telephony
+- Together, these create a comprehensive agricultural intelligence ecosystem that maximizes reach across all farmer demographics
 
 ## Component Design
 
@@ -465,70 +454,559 @@ Priority-based sync ensures critical data (sensor readings, alerts) is transmitt
 
 ### Example Consultation Scenarios
 
-**Scenario 1: Soil Health Query**
+### 7. Mobile Application System
+
+#### Mobile AI Interface
+
+**Architecture**:
+- **Native Mobile Apps**: iOS and Android applications with shared business logic
+- **Lightweight AI Models**: Quantized models optimized for mobile devices (TensorFlow Lite, Core ML)
+- **Shared Agent Logic**: Same multi-agent system (Krishi_Sahayak, Bhoomi, Mausam, Vyapaar) adapted for mobile constraints
+- **Offline-First Design**: Essential functionality available without connectivity
+
+**Multilingual Support System**:
+
+The multilingual system operates at three levels:
+
+1. **UI Localization Layer**:
+   - Interface elements translated to local languages (Hindi, Tamil, Telugu, Bengali, Marathi, Punjabi, etc.)
+   - Right-to-left language support where applicable
+   - Cultural adaptation of icons and visual elements
+
+2. **Query Translation Layer**:
+   - **On-Device Translation**: Lightweight neural translation models for common queries
+   - **Cloud Translation**: High-quality translation for complex queries when online
+   - **Language Detection**: Automatic detection of input language
+   - **Context Preservation**: Maintains agricultural terminology accuracy across translations
+
+3. **Response Translation Layer**:
+   - AI responses translated back to farmer's preferred language
+   - Agricultural term glossaries ensure domain-specific accuracy
+   - Fallback to transliteration for technical terms without direct translations
+
+**Translation Pipeline**:
 ```
-Farmer: "My wheat crop leaves are turning yellow. What should I do?"
-
-System: 
-  1. Retrieves latest sensor data from farmer's Sensor_ID
-  2. Bhoomi analyzes: Low nitrogen (40 ppm), adequate moisture
-  3. Mausam checks: No rain expected for 5 days
-  4. Krishi_Sahayak synthesizes response
-
-Response: "Your soil sensor shows nitrogen deficiency - only 40 ppm when 
-wheat needs 60-80 ppm. This is causing the yellowing. I recommend applying 
-50 kg urea per acre. The weather is clear for the next 5 days, so you can 
-apply it tomorrow morning. Would you like me to send these details via SMS?"
+Farmer Input (Local Language) 
+    → Language Detection
+    → Translation to Processing Language (English/Hindi)
+    → AI Agent Processing
+    → Response Generation
+    → Translation to Farmer's Language
+    → Delivery to User
 ```
 
-**Scenario 2: Seasonal Planning**
-```
-Farmer: "What crop should I plant next season?"
+**Voice Support on Mobile**:
+- **Speech-to-Text**: On-device ASR for supported languages (offline)
+- **Text-to-Speech**: Neural TTS for natural voice output
+- **Voice Commands**: Hands-free operation for field use
+- **Noise Handling**: Adaptive filtering for outdoor environments
 
-System:
-  1. Bhoomi analyzes soil: Good pH (6.8), moderate NPK, good moisture retention
-  2. Mausam forecasts: Normal monsoon expected, good rainfall
-  3. Vyapaar analyzes: Tomato prices trending up, government subsidy available
-  4. Krishi_Sahayak synthesizes recommendation
+#### Mobile Notification Service
 
-Response: "Based on your soil conditions and the upcoming monsoon forecast, 
-I recommend tomatoes. Your soil pH is ideal at 6.8, and tomato prices are 
-currently 15% higher than last year. There's also a government subsidy of 
-₹5000 per acre for vegetable cultivation. Tomatoes should give you good 
-returns this season. Shall I send you the detailed planting guide via SMS?"
+**Notification Architecture**:
+- **Push Notification Gateway**: Firebase Cloud Messaging (FCM) for Android, APNs for iOS
+- **Notification Scheduler**: Cloud-based service for timing optimization
+- **Preference Engine**: User-configurable notification settings
+- **Priority System**: Critical alerts bypass user preferences
+
+**Notification Types**:
+
+1. **Weather Alerts** (Critical Priority):
+   - Extreme weather warnings (storms, heatwaves, frost)
+   - Rainfall predictions affecting field operations
+   - Irrigation timing recommendations
+   - Delivery: Immediate push with sound/vibration
+
+2. **Market Updates** (High Priority):
+   - Significant price changes (>10% movement)
+   - Favorable selling opportunities
+   - Input cost reductions
+   - Delivery: Within 1 hour of detection
+
+3. **Farming Reminders** (Medium Priority):
+   - Seasonal activity reminders (planting, fertilization)
+   - Irrigation schedule notifications
+   - Pest management timing
+   - Delivery: Scheduled based on crop calendar
+
+4. **Soil Analysis Results** (Medium Priority):
+   - Completed analysis from booth visits
+   - Actionable recommendations summary
+   - Follow-up suggestions
+   - Delivery: Within 5 minutes of completion
+
+5. **System Updates** (Low Priority):
+   - New features and improvements
+   - Educational content
+   - Community insights
+   - Delivery: Batched, respects quiet hours
+
+**Notification Personalization**:
+- **Frequency Control**: Daily digest vs. real-time alerts
+- **Quiet Hours**: User-defined do-not-disturb periods
+- **Category Selection**: Enable/disable specific notification types
+- **Language Preference**: Notifications in farmer's chosen language
+- **Crop-Specific**: Filtered based on farmer's crop profile
+
+**Delivery Optimization**:
+- **Batching**: Non-critical notifications grouped to reduce interruptions
+- **Smart Timing**: Delivered during typical farming activity hours (6 AM - 8 PM)
+- **Retry Logic**: Failed deliveries retried with exponential backoff
+- **Fallback**: SMS delivery for critical alerts if app notifications fail
+
+#### Offline Mobile AI Capabilities
+
+**On-Device AI Models**:
+- **Core Language Model**: Quantized 1-2B parameter model for query understanding
+- **Soil Analysis Model**: Lightweight model for basic soil recommendations
+- **Weather Model**: Simple forecasting based on cached patterns
+- **Market Model**: Price trend analysis using historical data
+
+**Offline Data Cache Strategy**:
+
+1. **Essential Data** (Always Cached):
+   - Last 30 days of weather data
+   - 6-month market price history
+   - Regional soil characteristics
+   - Common crop cultivation guides
+   - Government scheme information
+
+2. **User-Specific Data** (Personalized Cache):
+   - Farmer's crop calendar and history
+   - Previous consultation records
+   - Saved recommendations
+   - Bookmarked content
+
+3. **Dynamic Cache** (Intelligent Prioritization):
+   - Seasonal farming guides (updated quarterly)
+   - Regional pest/disease information
+   - Local success stories and best practices
+   - Size: 200-500 MB depending on device capacity
+
+**Offline Operation Modes**:
+
+1. **Full Offline Mode** (No Connectivity):
+   - Query processing using on-device models
+   - Responses based on cached data
+   - Consultation history stored locally
+   - Visual indicator showing offline status
+
+2. **Degraded Mode** (Limited Connectivity):
+   - Critical queries sent to cloud when possible
+   - Non-critical queries processed locally
+   - Background sync of essential updates
+   - Hybrid responses combining local and cloud data
+
+3. **Online Mode** (Full Connectivity):
+   - All queries processed with latest data
+   - Real-time weather and market information
+   - Enhanced AI responses with full models
+   - Immediate cache updates
+
+**Synchronization Strategy**:
+
+**Upload Priority** (When Connectivity Returns):
+1. Consultation queries and responses (for learning)
+2. User feedback and ratings
+3. Offline-generated recommendations
+4. Usage analytics
+
+**Download Priority**:
+1. Critical weather alerts
+2. Market price updates
+3. Model improvements
+4. Content updates
+
+**Conflict Resolution**:
+- Offline responses enhanced with current data when online
+- User notified of significant changes to previous recommendations
+- Local consultation history preserved
+- Cloud data takes precedence for factual information
+
+**Storage Management**:
+- **Automatic Cleanup**: Remove old cached data beyond retention period
+- **User Control**: Manual cache management interface
+- **Smart Prioritization**: Keep frequently accessed data, remove unused content
+- **Low Storage Mode**: Minimal cache for devices with limited space (<1 GB available)
+
+#### Mobile-Booth Integration
+
+**Unified User Experience**:
+- **Shared Account**: Single farmer profile across booth and mobile
+- **Consultation History**: Booth consultations visible in mobile app
+- **Soil Analysis Access**: Mobile app displays booth soil test results
+- **Recommendation Continuity**: Follow-up on booth recommendations via mobile
+
+**Data Flow**:
+```
+Booth Consultation → Cloud Sync → Mobile App Notification
+Mobile Query → Cloud Processing → Booth Data Integration
+Soil Analysis (Booth) → Results → Mobile Push Notification
 ```
 
-**Scenario 3: Weather Alert (Proactive)**
-```
-System detects extreme weather approaching farmer's location:
-  1. Mausam identifies heavy rain + hail risk in 24 hours
-  2. System initiates automated call to farmer
-  3. Farmer answers
+**Cross-Platform Features**:
+- **QR Code Integration**: Booth generates QR codes for mobile app access to detailed reports
+- **Appointment Booking**: Schedule booth visits through mobile app
+- **Remote Monitoring**: View booth availability and wait times
+- **Community Features**: Share success stories between booth and mobile users
 
-System: "Hello [Farmer Name], this is KrishiMitra with an urgent weather 
-alert. Heavy rain and possible hail are expected tomorrow afternoon. I 
-recommend: 1) Harvest any ready crops today, 2) Cover young plants if 
-possible, 3) Avoid fertilizer application. Your soil moisture is already 
-at 75%, so no irrigation needed. Stay safe. I'm sending these details via SMS."
+### 8. Voice Call System
+
+#### System Architecture
+
+The Voice Call System provides telephony-based access to KrishiMitra's AI capabilities, enabling farmers with feature phones or those preferring traditional phone calls to access agricultural intelligence without requiring smartphones or internet connectivity.
+
+**Core Components**:
+
+1. **Telephony Gateway**
+   - **SIP Trunk Integration**: Connects to telecom providers for call handling
+   - **Multi-Line Support**: Handles concurrent calls (scalable to 100+ simultaneous calls)
+   - **Geographic Routing**: Routes calls to regional servers for optimal latency
+   - **Call Recording**: Records consultations for quality assurance and system learning (with consent)
+
+2. **IVR (Interactive Voice Response) System**
+   - **Multilingual Menu System**: Supports 10+ regional languages
+   - **Language Detection**: Automatic language identification from initial speech
+   - **DTMF Support**: Keypad-based navigation as fallback
+   - **Dynamic Menu Generation**: Context-aware menu options based on caller history
+
+3. **Speech Processing Engine**
+   - **ASR (Automatic Speech Recognition)**: Real-time speech-to-text for phone audio
+   - **TTS (Text-to-Speech)**: Natural voice synthesis for responses
+   - **Noise Cancellation**: Filters background noise common in rural environments
+   - **Acoustic Model Optimization**: Tuned for telephony audio quality (8kHz sampling)
+
+4. **Call Router & Queue Manager**
+   - **Intelligent Routing**: Directs calls based on query type and agent availability
+   - **Queue Management**: Handles call waiting with estimated wait time announcements
+   - **Priority Handling**: Urgent queries (weather alerts) get priority routing
+   - **Load Balancing**: Distributes calls across available AI processing nodes
+
+5. **Session Manager**
+   - **Call State Management**: Maintains conversation context throughout call
+   - **Timeout Handling**: Graceful handling of silence or disconnections
+   - **Multi-Turn Dialogue**: Supports complex consultations with follow-up questions
+   - **Session Persistence**: Saves incomplete consultations for callback continuation
+
+6. **DTMF Handler**
+   - **Fallback Navigation**: Keypad-based menu navigation when speech fails
+   - **Critical Input Capture**: Phone number, farmer ID entry via keypad
+   - **Confirmation Mechanism**: Press 1 for yes, 2 for no confirmations
+   - **Emergency Routing**: Special codes for urgent assistance
+
+7. **Call Analytics Engine**
+   - **Quality Monitoring**: Tracks call quality metrics (latency, dropouts)
+   - **Usage Analytics**: Call volume, duration, peak times, query types
+   - **Satisfaction Tracking**: Post-call feedback collection
+   - **Performance Metrics**: ASR accuracy, response time, resolution rate
+
+#### Integration with Multi-Agent AI System
+
+The Voice Call System integrates seamlessly with the existing multi-agent architecture:
+
+**Query Processing Flow**:
 ```
+Incoming Call → IVR Greeting → Language Selection
+    ↓
+Speech Input → ASR → Text Query
+    ↓
+Krishi_Sahayak (Orchestrator) → Intent Classification
+    ↓
+Specialized Agents (Bhoomi/Mausam/Vyapaar) → Response Generation
+    ↓
+Response Text → TTS → Voice Output → Caller
+```
+
+**Agent Coordination**:
+- **Same AI Models**: Uses identical agent logic as booth and mobile systems
+- **Shared Knowledge Base**: Accesses same agricultural data and recommendations
+- **Context Awareness**: Retrieves caller's previous consultations (booth/mobile/call)
+- **Adaptive Responses**: Optimizes response length for phone conversation efficiency
+
+**Data Synchronization**:
+- **Real-Time Sync**: Call consultations immediately synced to cloud
+- **Profile Integration**: Links calls to farmer profiles via phone number or farmer ID
+- **Cross-Platform History**: Call history visible in mobile app and booth system
+- **Anonymous Consultations**: Supports unregistered callers with anonymous logging
+
+#### Multilingual Support for Voice Calls
+
+**Language Support Strategy**:
+
+1. **Initial Language Selection**:
+   - **Automatic Detection**: Analyzes first few words to detect language
+   - **IVR Menu**: "Press 1 for Hindi, 2 for Tamil, 3 for Telugu..." in multiple languages
+   - **Default Language**: Uses regional default based on calling number area code
+   - **Language Switching**: Allows mid-call language change via DTMF or voice command
+
+2. **Supported Languages** (Initial Launch):
+   - Hindi, Tamil, Telugu, Bengali, Marathi, Punjabi, Gujarati, Kannada, Malayalam, Odia
+   - Expandable to additional regional languages based on demand
+
+3. **Speech Recognition Optimization**:
+   - **Telephony-Specific Models**: ASR models trained on phone audio quality
+   - **Dialect Handling**: Regional dialect variations within each language
+   - **Code-Switching**: Handles mixing of local language with Hindi/English terms
+   - **Agricultural Vocabulary**: Specialized recognition for farming terminology
+
+4. **Voice Synthesis Quality**:
+   - **Natural TTS**: Neural TTS models for human-like voice quality
+   - **Gender Options**: Male/female voice selection per language
+   - **Speaking Rate**: Adjustable speed based on caller preference
+   - **Clarity Optimization**: Enhanced articulation for phone audio
+
+#### Call Handling & User Experience
+
+**Call Flow Design**:
+
+1. **Call Initiation** (0-10 seconds):
+   - Caller dials KrishiMitra toll-free number
+   - System answers within 2 rings
+   - Greeting: "Namaste, KrishiMitra mein aapka swagat hai" (in detected/default language)
+   - Language selection prompt if needed
+
+2. **Authentication** (Optional, 10-30 seconds):
+   - "If you have a farmer ID, please enter it using your keypad, or say 'new caller'"
+   - Retrieves farmer profile and consultation history
+   - Personalized greeting: "Welcome back, [Name]"
+
+3. **Query Input** (30-60 seconds):
+   - "How can I help you today?"
+   - Farmer speaks their question naturally
+   - System confirms understanding: "You asked about [query summary]. Is that correct?"
+   - Clarification loop if needed
+
+4. **AI Processing** (60-90 seconds):
+   - "Let me check that for you..." (with hold music/message)
+   - Multi-agent processing in background
+   - Progress updates for long queries: "Still analyzing your soil data..."
+
+5. **Response Delivery** (90-180 seconds):
+   - Structured response delivery in conversational chunks
+   - Pauses for comprehension: "Did you understand that? Should I continue?"
+   - Key recommendations emphasized with repetition
+   - Option to repeat any section
+
+6. **Follow-Up & Closure** (180-240 seconds):
+   - "Do you have any other questions?"
+   - Additional queries handled in same call
+   - Summary: "To summarize, I recommend..."
+   - SMS option: "Would you like me to send a summary via SMS?"
+   - Closing: "Thank you for calling KrishiMitra. Have a good day!"
+
+**Call Duration Optimization**:
+- **Target Duration**: 3-5 minutes per call for typical queries
+- **Concise Responses**: AI trained to provide actionable advice without excessive detail
+- **Progressive Disclosure**: Offers detailed information only if requested
+- **SMS Follow-Up**: Sends detailed recommendations via SMS to reduce call time
+- **Callback Option**: For complex queries, offers to call back with detailed analysis
+
+**Quality Assurance**:
+- **Call Quality Monitoring**: Real-time detection of audio issues
+- **Automatic Retry**: Repeats unclear responses automatically
+- **Human Escalation**: Option to connect to human expert for complex issues
+- **Feedback Collection**: Post-call satisfaction rating via DTMF (1-5 stars)
+
+#### Concurrent Call Handling
+
+**Scalability Architecture**:
+
+1. **Call Queue System**:
+   - **Queue Capacity**: 500+ calls in queue
+   - **Wait Time Estimation**: "Your estimated wait time is 2 minutes"
+   - **Queue Position**: "You are number 5 in the queue"
+   - **Callback Option**: "Press 1 to receive a callback instead of waiting"
+
+2. **Resource Allocation**:
+   - **Dynamic Scaling**: Auto-scales AI processing nodes based on call volume
+   - **Priority Lanes**: Separate queues for urgent (weather alerts) vs. routine queries
+   - **Load Distribution**: Distributes calls across multiple regional servers
+   - **Failover**: Automatic rerouting if a server becomes unavailable
+
+3. **Peak Time Management**:
+   - **Predictive Scaling**: Pre-scales resources during known peak times (morning, evening)
+   - **Off-Peak Incentives**: Encourages calls during low-traffic hours
+   - **Batch Processing**: Non-urgent queries processed during low-traffic periods
+   - **SMS Deflection**: Suggests SMS-based queries during extreme peak times
+
+#### Integration with Booth and Mobile Systems
+
+**Unified Farmer Profile**:
+- **Phone Number Linking**: Associates calls with farmer's booth/mobile account
+- **Consultation History**: Voice call history visible across all platforms
+- **Recommendation Continuity**: "I see you visited a booth last week about soil testing..."
+- **Cross-Platform Follow-Up**: Booth recommendations can be discussed via phone call
+
+**Data Synchronization**:
+```
+Voice Call Consultation → Cloud Database
+    ↓
+Synced to: Booth System + Mobile App + Future Calls
+    ↓
+Unified Farmer Profile with Complete History
+```
+
+**Notification Integration**:
+- **Call Reminders**: Mobile app sends reminders to call for follow-ups
+- **SMS Alerts**: Critical alerts sent via SMS with option to call for details
+- **Missed Call Service**: Farmers can give missed call to request callback
+- **Appointment Confirmation**: Booth appointments confirmed via automated call
+
+#### Technology Stack
+
+**Telephony Infrastructure**:
+- **SIP Server**: Asterisk or FreeSWITCH for call handling
+- **Cloud Telephony**: Twilio or Exotel for telecom integration
+- **WebRTC Gateway**: For future web-based calling support
+- **SMS Gateway**: For sending consultation summaries and alerts
+
+**Speech Processing**:
+- **ASR Engine**: Google Cloud Speech-to-Text or Azure Speech Services (telephony-optimized)
+- **TTS Engine**: Google Cloud Text-to-Speech or Azure Neural TTS
+- **Language Models**: Same LLMs as booth/mobile, optimized for conversational responses
+- **Audio Processing**: Opus codec for efficient audio transmission
+
+**Backend Services**:
+- **Call Orchestration**: Node.js/Python microservices
+- **Session Management**: Redis for real-time session state
+- **Queue Management**: RabbitMQ for call queuing and routing
+- **Database**: PostgreSQL for call logs and farmer profiles
+- **Analytics**: Elasticsearch for call analytics and monitoring
+
+**Monitoring & Quality**:
+- **Call Monitoring**: Real-time dashboard for call metrics
+- **Quality Scoring**: Automated quality assessment of ASR/TTS
+- **Alert System**: Notifications for system issues or high wait times
+- **Recording Storage**: Secure storage for call recordings (compliance)
+
+#### Cost Optimization
+
+**Call Cost Management**:
+- **Toll-Free Number**: Free for farmers to call
+- **Efficient Routing**: Minimize telecom costs through intelligent routing
+- **Call Duration Optimization**: AI trained to provide concise, actionable advice
+- **SMS Offloading**: Send detailed information via SMS instead of long calls
+- **Off-Peak Incentives**: Encourage calls during cheaper rate periods
+
+**Infrastructure Costs**:
+- **Auto-Scaling**: Scale down during low-traffic periods
+- **Regional Servers**: Reduce latency and telecom costs with local servers
+- **Caching**: Cache common responses to reduce AI processing costs
+- **Batch Processing**: Process non-urgent queries in batches during low-cost periods
+
+#### Design Rationale
+
+**Why Voice Calls**:
+- **Maximum Accessibility**: Works with any phone, no smartphone or internet required
+- **Familiar Interface**: Phone calls are universally understood, no learning curve
+- **Immediate Access**: No app installation or registration required
+- **Trust Factor**: Voice interaction builds trust, especially for older farmers
+- **Complementary Channel**: Fills gap between booth visits and mobile app usage
+
+**Why IVR + AI Hybrid**:
+- **Scalability**: IVR handles routing, AI handles consultation
+- **Fallback Options**: DTMF ensures functionality even with poor speech recognition
+- **Cost Efficiency**: IVR reduces need for human operators
+- **24/7 Availability**: Automated system available round-the-clock
+
+**Why Same Multi-Agent System**:
+- **Consistency**: Same quality of advice across all channels
+- **Unified Learning**: All consultations contribute to system improvement
+- **Maintenance Efficiency**: Single AI system to maintain and update
+- **Cross-Platform Context**: Seamless experience across booth, mobile, and calls
+
+## User Experience Design
+
+### Booth Consultation Flow
+
+1. **Farmer Arrival**: Proximity sensor detects presence, system greets in local language
+2. **Query Input**: Farmer speaks question or concern
+3. **Intent Recognition**: Krishi_Sahayak classifies query and determines required agents
+4. **Data Collection**: If soil analysis needed, farmer places sample in sensor array
+5. **AI Processing**: Relevant agents process query and generate recommendations
+6. **Response Delivery**: Coordinated response delivered via voice and display
+7. **Documentation**: Optional printed summary provided
+8. **Follow-up**: System offers to schedule reminders or follow-up consultations
+9. **Mobile Integration**: QR code provided for accessing detailed report on mobile app
+
+### Mobile App User Flow
+
+1. **App Launch**: Opens to dashboard showing weather, market prices, and pending notifications
+2. **Language Selection**: First-time users select preferred language (persisted)
+3. **Query Input**: Text or voice input in farmer's language
+4. **AI Processing**: 
+   - Online: Full AI processing with latest data
+   - Offline: On-device processing with cached data
+5. **Response Delivery**: Translated response in farmer's language with visual aids
+6. **Action Items**: Recommendations saved to farmer's action list
+7. **Notifications**: Background service monitors for alerts
+8. **Sync**: Automatic synchronization when connectivity available
+
+### Voice Call User Flow
+
+1. **Call Initiation**: Farmer dials KrishiMitra toll-free number from any phone
+2. **Greeting & Language Selection**: 
+   - Automatic greeting in regional language
+   - Language selection via voice or keypad if needed
+3. **Authentication** (Optional):
+   - Enter farmer ID via keypad or voice
+   - System retrieves profile and history
+   - Personalized greeting for returning callers
+4. **Query Input**:
+   - Farmer speaks question naturally
+   - System confirms understanding
+   - Clarification if needed
+5. **AI Processing**:
+   - Same multi-agent system processes query
+   - Progress updates during processing
+   - Context from previous consultations (booth/mobile/call)
+6. **Response Delivery**:
+   - Conversational voice response in farmer's language
+   - Structured delivery with pauses for comprehension
+   - Option to repeat or clarify any section
+7. **Follow-Up**:
+   - Additional questions handled in same call
+   - Summary of key recommendations
+   - Option to receive SMS summary
+8. **Closure**:
+   - Satisfaction feedback via keypad (optional)
+   - Thank you and goodbye message
+   - Call logged and synced to farmer profile
 
 ### Multi-Channel Communication Strategy
 
-#### Voice (Primary Channel)
-- **Advantages**: Accessible to all, no literacy requirement, natural interaction
-- **Use Cases**: Complex queries, personalized advice, clarifications
-- **Limitations**: Requires phone call, synchronous interaction
+#### Voice Output (Primary - All Channels)
+- Complete recommendations delivered through speech
+- Conversational tone with agricultural terminology
+- Repetition and clarification available on request
+- Multilingual support with natural pronunciation
+- **Booth**: High-quality speakers in quiet environment
+- **Mobile**: Phone speaker or headphones
+- **Voice Call**: Optimized for telephony audio quality
 
-#### SMS (Secondary Channel)
-- **Advantages**: Persistent reference, can be shared, asynchronous
-- **Use Cases**: Summaries, reminders, alerts, action items
-- **Limitations**: Character limits, no rich media, requires literacy (or family member)
+#### Visual Display (Secondary - Booth & Mobile)
+- **Booth**: Key metrics and charts displayed on touch screen
+- **Mobile**: Rich UI with images, charts, and interactive elements
+- Visual reinforcement of verbal recommendations
+- Simple icons and graphics for non-literate users
+- Language-appropriate text rendering
 
-#### Combined Approach
-- Voice for detailed consultation and explanation
-- SMS for key takeaways and reference
-- Proactive SMS alerts with callback option for details
-- SMS reminders for follow-up actions
+#### Text Output (Voice Call - SMS)
+- **SMS Summary**: Key recommendations sent via text message
+- **Follow-Up Links**: Links to detailed information in mobile app
+- **Reminders**: SMS reminders for follow-up actions
+- **Multilingual**: SMS in farmer's preferred language
+
+#### Printed Output (Booth Only)
+- Thermal printer generates summary sheets
+- Action items and key recommendations
+- QR codes linking to detailed information in mobile app
+
+#### Push Notifications (Mobile Only)
+- Timely alerts delivered to smartphone
+- Actionable notifications with quick actions
+- Rich notifications with images and expanded content
+- Multilingual notification text
 
 ## Data Management
 
@@ -577,1072 +1055,450 @@ at 75%, so no irrigation needed. Stay safe. I'm sending these details via SMS."
   - Satellite imagery: 2 years rolling
   - Market data: 10 years (for price prediction models)
 
-### Data Flow and Synchronization
+#### Booth Cached Data Types
+- **Satellite Imagery**: 30-day rolling cache of regional satellite data
+- **Weather Data**: Historical weather patterns and current forecasts
+- **Market Prices**: 6-month price history for major crops
+- **Soil Database**: Regional soil characteristics and crop suitability
+- **Government Schemes**: Current subsidy and support program information
 
-#### Sensor Data Flow
-```
-Farm_IoT_Sensor (every 30 min)
-  ↓ LoRa transmission
-Village_Server (immediate local storage)
-  ↓ Cellular/Internet (immediate forward)
-Central_Server (permanent storage + AI analysis)
-  ↓ AI-generated insights
-Village_Server (cached for offline access)
-  ↓ Available during phone consultations
-Farmer (via phone call)
-```
+#### Mobile Cached Data Types
+- **Essential AI Models**: Quantized models for offline operation (200-500 MB)
+- **Weather Data**: 30-day historical and 7-day forecast
+- **Market Prices**: 6-month price history for user's crops
+- **Cultivation Guides**: Crop-specific farming guides
+- **User Data**: Consultation history, saved recommendations, crop calendar
 
-#### Consultation Data Flow
-```
-Farmer initiates call
-  ↓ Phone network
-Central_Server Phone_Interface
-  ↓ Fetch latest sensor data
-Central_Server Database
-  ↓ AI agent processing
-Multi-Agent System (Krishi_Sahayak, Bhoomi, Mausam, Vyapaar)
-  ↓ Generate recommendations
-Central_Server (log consultation)
-  ↓ Sync consultation log
-Village_Server (cache for offline reference)
-  ↓ Optional SMS summary
-Farmer's phone
-```
+#### Consultation Data
+- **Session Logs**: Anonymized consultation records (booth and mobile)
+- **Sensor Readings**: Historical soil analysis data (booth only)
+- **Farmer Feedback**: Outcome reports and satisfaction ratings
+- **System Metrics**: Performance and usage analytics
+- **Translation Logs**: Language pairs and translation quality metrics
+
+### Cloud Services
+
+#### Core Cloud Functions
+- **Data Synchronization Hub**: Coordinates sync between booths, mobile apps, and central database
+- **Translation Service**: High-quality neural translation for complex queries
+- **Notification Dispatch**: Manages push notification delivery to mobile devices
+- **Model Training**: Continuous learning from aggregated consultation data
+- **Analytics Platform**: Usage patterns, success metrics, and system health monitoring
+
+#### Cloud Data Storage
+- **User Profiles**: Farmer accounts, preferences, and crop information
+- **Consultation Archive**: Complete history of all consultations
+- **Sensor Data Warehouse**: Aggregated soil analysis data for regional insights
+- **Model Repository**: Versioned AI models and update packages
+- **Content Library**: Educational materials, guides, and multimedia content
 
 ### Privacy and Security
 
 #### Data Protection Measures
-
-**Encryption in Transit**
-- **LoRa Communication**: AES-128 encryption for sensor data packets
-- **Village-to-Central**: TLS 1.3 for all HTTPS API calls
-- **Phone Calls**: Encrypted telephony channels (carrier-provided)
-- **SMS**: Standard SMS encryption (carrier-provided)
-
-**Encryption at Rest**
-- **Village Server**: Full disk encryption (LUKS/dm-crypt)
-- **Central Server**: Database-level encryption (TDE - Transparent Data Encryption)
-- **Backups**: Encrypted backups with separate key management
-
-**Access Control**
-- **Role-Based Access Control (RBAC)**:
-  - Farmers: Access only their own sensor data and consultation history
-  - Village Operators: Access local village data for maintenance
-  - System Administrators: Full access with audit logging
-  - AI Agents: Read-only access to necessary data for recommendations
-- **Authentication**:
-  - Farmers: Sensor_ID or phone number verification
-  - Operators: Username/password + 2FA
-  - API Communication: API keys + JWT tokens with expiration
-- **Audit Logging**: All data access logged with timestamp, user, and action
-
-**Data Anonymization**
-- **Personal Identifiers**: Farmer names, phone numbers, exact locations anonymized in analytics
-- **Sensor_ID Mapping**: One-way hash for community learning datasets
-- **Aggregation**: Community insights derived from aggregated, anonymized data
-- **Differential Privacy**: Statistical noise added to prevent individual identification
+- **Encryption**: AES-256 encryption for all stored data (booth and mobile)
+- **Anonymization**: Personal identifiers removed from consultation logs
+- **Access Control**: Role-based access to system functions
+- **Audit Logging**: Security events and access attempts logged
+- **Secure Communication**: TLS 1.3 for all cloud communications
+- **Mobile Security**: Biometric authentication, secure enclave storage
 
 #### Privacy Design Principles
-
-**Data Minimization**
-- Collect only necessary information for agricultural guidance
-- No unnecessary personal information (religion, caste, income beyond farm-related)
-- Sensor data focused on soil and environmental parameters only
-
-**Purpose Limitation**
-- Data used exclusively for agricultural guidance and system improvement
-- No sharing with third parties without explicit consent
-- No commercial use beyond service provision
-
-**Transparency**
-- Clear communication about data collection and usage (via SMS and voice)
-- Farmers informed about what data is collected and why
-- Privacy policy available in local languages
-
-**User Control**
-- Farmers can request their data via phone call
-- Data deletion requests honored within 30 days
-- Opt-out options for community learning (while maintaining service)
-
-**Data Retention Policies**
-```
-Personal Data:
-  - Active farmers: Retained while using service
-  - Inactive farmers (>2 years no contact): Data archived, personal info deleted
-  - Deletion requests: Honored within 30 days
-
-Anonymized Data:
-  - Community learning insights: Retained indefinitely
-  - Aggregated statistics: Retained for research and improvement
-
-Sensor Data:
-  - Raw sensor readings: 5 years (for trend analysis)
-  - Aggregated statistics: Indefinite (anonymized)
-```
-
-### Data Quality and Validation
-
-#### Sensor Data Validation
-```
-At Farm_IoT_Sensor:
-  - Cross-sensor consistency checks (e.g., moisture vs. EC correlation)
-  - Range validation (pH 0-14, NPK 0-500 ppm, etc.)
-  - Outlier detection (sudden spikes filtered)
-
-At Village_Server:
-  - Temporal consistency (compare with previous readings)
-  - Spatial consistency (compare with nearby sensors)
-  - Flag anomalies for review
-
-At Central_Server:
-  - Statistical validation across all farms
-  - ML-based anomaly detection
-  - Expert review for flagged sensors
-  - Calibration drift detection
-```
-
-#### Consultation Data Quality
-- **Transcription Accuracy**: ASR confidence scores logged, low-confidence queries flagged for review
-- **Recommendation Tracking**: Outcomes tracked when farmers report back
-- **Feedback Loop**: Farmer satisfaction ratings collected (optional)
-- **Model Performance**: AI agent accuracy monitored and improved over time
+- **Data Minimization**: Collect only necessary information
+- **Purpose Limitation**: Data used only for agricultural guidance
+- **Transparency**: Clear communication about data usage
+- **User Control**: Farmers can request data deletion
+- **Local Processing**: Sensitive queries processed on-device when possible
+- **Translation Privacy**: On-device translation for sensitive content
 
 ## Performance Requirements
 
-### Response Time Targets
+### Booth Response Time Targets
+- **Voice Recognition**: <2 seconds from speech end to processing start
+- **Soil Analysis**: <60 seconds from sample placement to results
+- **AI Response Generation**: <5 seconds for simple queries, <15 seconds for complex analysis
+- **System Startup**: <30 seconds from power-on to ready state
 
-**Phone Consultation**
-- **Call Answer**: <3 seconds from dial to IVR greeting
-- **Authentication**: <5 seconds to verify Sensor_ID and retrieve farmer profile
-- **Speech Recognition**: <2 seconds from speech end to text transcription
-- **AI Response Generation**: 
-  - Simple queries (single agent): <5 seconds
-  - Complex queries (multiple agents): <15 seconds
-  - Sensor data retrieval: <2 seconds
-- **Speech Synthesis**: <1 second to generate audio response
-- **End-to-End**: <20 seconds from question to answer for complex queries
+### Mobile Response Time Targets
+- **App Launch**: <3 seconds to interactive state
+- **Query Processing (Online)**: <5 seconds for simple queries, <10 seconds for complex analysis
+- **Query Processing (Offline)**: <3 seconds for cached queries, <8 seconds for on-device AI
+- **Translation**: <1 second for UI elements, <2 seconds for AI responses
+- **Notification Delivery**: <30 seconds from trigger to device delivery
+- **Sync Operation**: <60 seconds for typical sync, <5 minutes for full cache update
 
-**Sensor Data Collection**
-- **Sensor Reading**: 2-3 minutes for sensor stabilization and measurement
-- **LoRa Transmission**: <5 seconds for data packet transmission
-- **Village Server Processing**: <1 second to store and forward
-- **Central Server Storage**: <2 seconds to persist in database
-- **End-to-End**: <10 seconds from sensor reading to central storage
-
-**Data Synchronization**
-- **Sensor Data Upload**: <30 seconds per batch (100 readings)
-- **Consultation Log Upload**: <10 seconds per consultation
-- **Weather/Market Download**: <60 seconds for daily updates
-- **Model Update Download**: <5 minutes for AI model updates
-
-**SMS Delivery**
-- **Consultation Summary**: <30 seconds after call ends
-- **Proactive Alerts**: <60 seconds from alert generation to delivery
+### Voice Call Response Time Targets
+- **Call Answer Time**: <2 rings (6 seconds) from call initiation
+- **IVR Response**: <1 second for menu navigation
+- **Speech Recognition**: <2 seconds from speech end to text conversion
+- **AI Response Generation**: <5 seconds for simple queries, <12 seconds for complex analysis
+- **TTS Synthesis**: <1 second to start speaking response
+- **End-to-End Latency**: <10 seconds from question end to answer start
+- **Call Setup Time**: <15 seconds from dial to first interaction
 
 ### Accuracy Targets
-
-**Sensor Measurements**
-- **pH Sensor**: ±0.2 pH units
-- **NPK Sensors**: ±5% of reading
-- **Moisture Sensor**: ±3% volumetric water content
-- **Temperature Sensor**: ±0.5°C
-- **Organic Carbon**: ±10% of reading
-- **Electrical Conductivity**: ±5% of reading
-
-**Speech Recognition**
-- **Clean Audio**: >90% word accuracy
-- **Noisy Environment**: >80% word accuracy
-- **Intent Classification**: >85% correct intent identification
-- **Language Detection**: >95% accuracy
-
-**AI Recommendations**
-- **Soil Health Assessment**: >85% agreement with expert agronomists
-- **Weather Forecasting**: 
-  - 3-day forecast: >80% accuracy
-  - 7-day forecast: >70% accuracy
-- **Market Price Predictions**: >75% directional accuracy (up/down/stable)
-- **Crop Suitability**: >80% alignment with successful outcomes
-
-**Data Transmission**
-- **LoRa Packet Delivery**: >95% success rate (with retries)
-- **Village-to-Central Sync**: >99% eventual consistency (within 1 hour)
-- **Data Integrity**: <0.01% corruption rate (checksums and validation)
+- **Speech Recognition**: >90% accuracy in quiet conditions, >80% with background noise (booth and mobile)
+- **Voice Call ASR**: >85% accuracy for telephony audio quality, >75% with poor line quality
+- **Translation Accuracy**: >95% for common agricultural terms, >85% for complex sentences
+- **Soil Analysis**: ±5% accuracy for NPK measurements, ±0.2 pH units
+- **Weather Forecasting**: >80% accuracy for 3-day forecasts, >70% for 7-day forecasts
+- **Market Predictions**: Directional accuracy >75% for price trends
+- **Offline AI Accuracy**: >85% compared to online processing for common queries
+- **IVR Navigation**: >95% successful navigation to correct menu option
 
 ### Availability Requirements
+- **Booth Uptime**: >95% during daylight hours
+- **Mobile App Availability**: >99.5% uptime for core offline features
+- **Voice Call System**: >99.9% uptime for call handling (24/7 availability)
+- **Cloud Services**: >99.9% uptime for sync and notification services
+- **Offline Operation**: 100% functionality for essential features without internet connectivity
+- **Power Autonomy (Booth)**: 3 days operation without solar charging
+- **Sensor Reliability**: <1% false reading rate
 
-**System Uptime**
-- **Central Server**: >99.5% uptime (cloud infrastructure with redundancy)
-- **Phone Interface**: >99% availability (telephony provider SLA)
-- **Village Server**: >95% uptime (solar power with battery backup)
-- **Farm IoT Sensors**: >90% uptime (solar power, weather-dependent)
+### Scalability Targets
+- **Concurrent Users**: Support 1000+ simultaneous mobile app users per region
+- **Concurrent Calls**: Handle 100+ simultaneous voice calls per region
+- **Call Queue Capacity**: 500+ calls in queue with <5 minute average wait time
+- **Notification Throughput**: 10,000+ push notifications per minute during peak events
+- **Data Sync**: Handle 100+ booths syncing simultaneously
+- **Storage Efficiency**: <500 MB mobile app cache for full offline capability
+- **Call Recording Storage**: 90-day retention with efficient compression
 
-**Offline Operation**
-- **Village Server**: 100% sensor data collection during central server outage
-- **Cached Recommendations**: Available for 7 days without central connectivity
-- **Sensor Operation**: 3 days without solar charging (battery backup)
-
-**Scalability**
-- **Concurrent Calls**: Support 100+ simultaneous phone consultations
-- **Sensors per Village**: Support 100+ sensors per village server
-- **Villages per Central**: Support 1000+ village servers per central instance
-- **Data Throughput**: Handle 10,000+ sensor readings per minute
-
-### Reliability Requirements
-
-**Data Durability**
-- **Sensor Data**: Zero data loss (local caching + retry mechanisms)
-- **Consultation Logs**: Zero data loss (immediate persistence)
-- **Backups**: Daily automated backups with 30-day retention
-
-**Fault Tolerance**
-- **Sensor Failure**: System continues with remaining sensors, alerts operator
-- **Village Server Failure**: Sensors cache data locally, resume sync when recovered
-- **Central Server Failure**: Village servers operate on cached data, queue uploads
-- **Network Failure**: Automatic retry with exponential backoff, no data loss
-
-**Recovery Time**
-- **Sensor Recovery**: <5 minutes to resume operation after power restoration
-- **Village Server Recovery**: <10 minutes to resume full operation after reboot
-- **Central Server Recovery**: <15 minutes to restore service (auto-scaling, redundancy)
+### Quality Targets
+- **Call Quality Score**: >4.0/5.0 average satisfaction rating
+- **Call Completion Rate**: >95% of calls successfully completed
+- **First Call Resolution**: >80% of queries resolved in single call
+- **Call Drop Rate**: <2% of calls dropped due to system issues
+- **SMS Delivery Rate**: >98% of SMS summaries delivered successfully
 
 ## Scalability and Maintenance
 
-### Distributed System Scalability
-
-#### Horizontal Scaling Strategy
-
-**Farm Layer**
-- **Sensors per Farm**: 1-5 sensors depending on farm size
-- **Farms per Village**: 50-200 farms per village server
-- **Scaling**: Add more sensors as farms expand, no central bottleneck
-
-**Village Layer**
-- **Villages per Region**: 10-100 villages per geographic region
-- **Scaling**: Deploy additional village servers as coverage expands
-- **Load Balancing**: Each village server operates independently
-
-**Central Layer**
-- **Auto-Scaling**: Container-based deployment with automatic scaling
-- **Load Distribution**: 
-  - Phone calls: Load balanced across multiple telephony instances
-  - AI agents: Parallel processing with queue-based distribution
-  - Database: Sharded by region for horizontal scaling
-- **Geographic Distribution**: Regional data centers for reduced latency
-
-#### Capacity Planning
-
-**Current Scale (Pilot)**
-- 10 villages × 100 farms = 1,000 farms
-- 1,000 sensors × 48 readings/day = 48,000 data points/day
-- Estimated 500 consultations/day (0.5 per farm)
-- Storage: ~10GB/month for sensor data + logs
-
-**Target Scale (5 years)**
-- 1,000 villages × 100 farms = 100,000 farms
-- 100,000 sensors × 48 readings/day = 4.8M data points/day
-- Estimated 50,000 consultations/day
-- Storage: ~1TB/month for sensor data + logs
-- Infrastructure: 10-20 auto-scaling compute instances, distributed database
-
-### Remote Monitoring and Diagnostics
-
-#### System Health Monitoring
-
-**Farm IoT Sensor Monitoring**
-- **Metrics Tracked**:
-  - Battery voltage and charging status
-  - Solar panel output
-  - Sensor reading quality (consistency, range validation)
-  - LoRa signal strength (RSSI)
-  - Transmission success rate
-  - Last successful communication timestamp
-- **Alerts**:
-  - Battery < 20%: Warning alert to village operator
-  - Battery < 10%: Critical alert, sensor entering sleep mode
-  - No communication for 2 hours: Connectivity issue alert
-  - Sensor reading anomalies: Calibration check needed
-  - Solar panel failure: Maintenance dispatch required
-
-**Village Server Monitoring**
-- **Metrics Tracked**:
-  - CPU, memory, disk usage
-  - Battery voltage and solar charging
-  - Network connectivity status (cellular signal strength)
-  - LoRa gateway status (active channels, packet loss)
-  - Sync queue depth (pending uploads)
-  - Number of active sensors
-  - Last successful sync with central server
-- **Alerts**:
-  - Battery < 30%: Power management alert
-  - Disk > 80% full: Storage cleanup needed
-  - Sync queue > 1000 items: Connectivity issue
-  - LoRa gateway offline: Hardware failure
-  - No central sync for 6 hours: Network investigation
-
-**Central Server Monitoring**
-- **Metrics Tracked**:
-  - API response times and error rates
-  - Database query performance
-  - AI agent processing times
-  - Phone call volume and duration
-  - SMS delivery success rates
-  - Active village server connections
-  - Data ingestion rate (sensor readings/minute)
-- **Alerts**:
-  - API response time > 5 seconds: Performance degradation
-  - Error rate > 1%: System issue investigation
-  - Database connection pool exhausted: Scaling needed
-  - Village server offline > 1 hour: Connectivity check
-
-#### Predictive Maintenance
-
-**Sensor Calibration Drift Detection**
-```
-Algorithm:
-  1. Track sensor readings over time for each Sensor_ID
-  2. Compare with nearby sensors (spatial consistency)
-  3. Detect gradual drift patterns (e.g., pH sensor consistently 0.3 units off)
-  4. Flag sensors with >10% drift from expected values
-  5. Generate maintenance alert with Sensor_ID and location
-  6. Dispatch technician for recalibration
-```
-
-**Battery Health Prediction**
-```
-Algorithm:
-  1. Track battery charge/discharge cycles
-  2. Monitor capacity degradation over time
-  3. Predict remaining battery life based on usage patterns
-  4. Alert when battery expected to fail within 30 days
-  5. Schedule proactive replacement before failure
-```
-
-**Component Failure Prediction**
-```
-Algorithm:
-  1. Analyze system health metrics for anomaly patterns
-  2. Detect early warning signs (e.g., increasing error rates)
-  3. ML model trained on historical failure data
-  4. Predict component failures 7-14 days in advance
-  5. Schedule maintenance during low-usage periods
-```
-
-### Over-the-Air (OTA) Updates
-
-#### Update Types
-
-**Firmware Updates (Farm IoT Sensors)**
-- **Delivery**: Via LoRa from village server (small payloads, <64KB)
-- **Process**:
-  1. Central server pushes update to village servers
-  2. Village server broadcasts update availability
-  3. Sensors download during low-activity periods (night)
-  4. Sensors verify checksum before applying
-  5. Rollback to previous version if update fails
-- **Frequency**: Quarterly or as-needed for critical fixes
-
-**Software Updates (Village Servers)**
-- **Delivery**: Via cellular/internet from central server
-- **Process**:
-  1. Download update package (Docker container or system package)
-  2. Verify signature and checksum
-  3. Schedule update during low-activity period (2-4 AM)
-  4. Apply update with automatic rollback on failure
-  5. Restart services and verify functionality
-  6. Report update status to central server
-- **Frequency**: Monthly for features, immediate for security patches
-
-**AI Model Updates (Central Server)**
-- **Delivery**: Internal deployment pipeline
-- **Process**:
-  1. Train and validate new models offline
-  2. A/B testing with subset of consultations
-  3. Gradual rollout (10% → 50% → 100% of traffic)
-  4. Monitor performance metrics (accuracy, response time)
-  5. Rollback if performance degrades
-- **Frequency**: Continuous improvement, weekly model updates
-
-**Configuration Updates**
-- **Delivery**: API-based configuration push
-- **Process**:
-  1. Update configuration in central database
-  2. Push to village servers on next sync
-  3. Village servers apply configuration changes
-  4. Sensors receive updated parameters on next check-in
-- **Frequency**: As-needed for operational changes
-
-### Community Learning and Knowledge Accumulation
-
-#### Federated Learning Architecture
-
-**Privacy-Preserving Learning**
-```
-Process:
-  1. Each village server trains local model on anonymized data
-  2. Only model updates (gradients) sent to central server
-  3. Central server aggregates updates from all villages
-  4. Updated global model distributed back to villages
-  5. No raw farmer data leaves village servers
-```
-
-**Outcome Tracking**
-```
-Data Collection:
-  - Farmers report crop outcomes via phone (yield, quality, issues)
-  - System associates outcomes with:
-    - Historical sensor data from that farm
-    - Recommendations provided
-    - Weather conditions during growing season
-    - Farming practices followed
-  
-Analysis:
-  - Identify successful recommendation patterns
-  - Detect ineffective or harmful advice
-  - Correlate sensor readings with crop outcomes
-  - Build predictive models for crop success
-```
-
-**Regional Adaptation**
-```
-Learning Process:
-  1. Aggregate sensor data and outcomes by region
-  2. Identify regional patterns (soil types, climate, crops)
-  3. Adapt AI agent recommendations to local conditions
-  4. Weight recommendations by local success rates
-  5. Continuously refine based on new data
-  
-Example:
-  - Region A: Sandy soil, low rainfall → Recommend drought-resistant crops
-  - Region B: Clay soil, high rainfall → Recommend water-intensive crops
-  - Both regions learn from their own outcomes, not generic advice
-```
-
-**Knowledge Sharing Network**
-```
-Community Insights:
-  - Best practices identified across multiple farms
-  - Successful crop rotations and intercropping patterns
-  - Effective pest management strategies
-  - Optimal planting and harvesting windows
-  - Cost-effective input sourcing
-  
-Distribution:
-  - Anonymized insights shared across all villages
-  - Farmers benefit from collective experience
-  - System improves recommendations over time
-  - Local knowledge preserved and propagated
-```
-
-### Maintenance Workflows
-
-#### Sensor Maintenance
-```
-Routine Maintenance (Every 6 months):
-  1. Physical inspection of sensor housing
-  2. Clean sensor probes (remove soil buildup)
-  3. Calibration check with reference standards
-  4. Battery health check
-  5. Solar panel cleaning
-  6. Firmware update if available
-  7. Update maintenance log in system
-
-Corrective Maintenance (On alert):
-  1. Receive alert with Sensor_ID and issue description
-  2. Dispatch technician with replacement parts
-  3. Diagnose issue on-site
-  4. Replace faulty component or entire sensor
-  5. Recalibrate and test
-  6. Update system with maintenance record
-```
-
-#### Village Server Maintenance
-```
-Routine Maintenance (Monthly):
-  1. Remote system health check
-  2. Review logs for errors or warnings
-  3. Disk cleanup (remove old cached data)
-  4. Battery health check
-  5. Solar panel output verification
-  6. Software updates if available
-
-Corrective Maintenance (On alert):
-  1. Remote diagnostics via SSH
-  2. Attempt remote fix (restart services, clear cache)
-  3. If remote fix fails, dispatch technician
-  4. On-site repair or component replacement
-  5. Verify connectivity and data sync
-  6. Update maintenance log
-```
-
-#### Central Server Maintenance
-```
-Routine Maintenance (Continuous):
-  1. Automated monitoring and alerting
-  2. Auto-scaling based on load
-  3. Automated backups (daily)
-  4. Security patches (automated deployment)
-  5. Performance optimization (query tuning)
-  6. Log analysis and anomaly detection
-
-Incident Response:
-  1. Alert triggers on-call engineer
-  2. Investigate root cause
-  3. Apply fix or rollback recent changes
-  4. Verify system recovery
-  5. Post-mortem analysis
-  6. Implement preventive measures
-```
-
-## Correctness Properties
-
-*A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
-
-### Property 1: Agent Routing Consistency
-*For any* farmer query, the Krishi_Sahayak SHALL invoke the appropriate specialized agent(s) based on query classification: Bhoomi for soil queries, Mausam for weather queries, Vyapaar for market queries, and multiple agents for cross-domain queries.
-
-**Validates: Requirements 1.1, 1.2, 1.3, 1.4, 1.5**
-
-### Property 2: Multi-Agent Response Synthesis
-*For any* query involving multiple domains, all relevant agents SHALL be invoked in parallel and their responses SHALL be synthesized into coherent advice that includes live farm data from the farmer's Sensor_ID.
-
-**Validates: Requirements 1.5**
-
-### Property 3: Language Consistency
-*For any* phone consultation, the output language SHALL match the input language detected during the call, ensuring farmers receive responses in their preferred local language.
-
-**Validates: Requirements 2.4**
-
-### Property 4: Authentication and Data Retrieval
-*For any* valid Sensor_ID or registered phone number provided during authentication, the system SHALL successfully retrieve the associated farmer profile and latest sensor data.
-
-**Validates: Requirements 2.2**
-
-### Property 5: Speech Recognition Error Handling
-*For any* speech input with confidence score below threshold, the Phone_Interface SHALL request clarification and offer to repeat information rather than proceeding with uncertain interpretation.
-
-**Validates: Requirements 2.5**
-
-### Property 6: Sensor Sampling Completeness
-*For any* Farm_IoT_Sensor reading cycle, all six parameters (pH, NPK, moisture, temperature, organic carbon, electrical conductivity) SHALL be measured and included in the transmitted data packet with the sensor's unique Sensor_ID.
-
-**Validates: Requirements 3.1, 3.2**
-
-### Property 7: End-to-End Data Flow
-*For any* sensor reading captured by a Farm_IoT_Sensor, the data SHALL flow through the complete pipeline: sensor → LoRa transmission → Village_Server local storage → Central_Server storage, with no data loss at any stage.
-
-**Validates: Requirements 3.2, 3.3, 8.1**
-
-### Property 8: Current Data Usage in Consultations
-*For any* farmer consultation requesting soil analysis, Bhoomi SHALL use the most recent sensor data available (within the last 30 minutes) from that farmer's Sensor_ID to generate recommendations.
-
-**Validates: Requirements 3.4**
-
-### Property 9: Proactive Alert Generation
-*For any* detected condition requiring farmer attention (soil deficiencies, extreme weather, crop stress), the appropriate agent SHALL generate a proactive alert via SMS or automated call with specific mitigation recommendations.
-
-**Validates: Requirements 3.5, 5.3, 5.5**
-
-### Property 10: Collision-Free Concurrent Transmission
-*For any* set of Farm_IoT_Sensors transmitting simultaneously, the LoRa collision avoidance protocol SHALL ensure all data packets are eventually received by the Village_Server without data loss.
-
-**Validates: Requirements 4.2**
-
-### Property 11: Transmission Retry with Exponential Backoff
-*For any* failed transmission (sensor-to-village or village-to-central), the system SHALL retry with exponentially increasing delays, cache data locally during failures, and ensure eventual delivery with zero data loss.
-
-**Validates: Requirements 4.3, 8.5**
-
-### Property 12: Adaptive LoRa Transmission
-*For any* Farm_IoT_Sensor experiencing weak signal strength (RSSI below threshold), the LoRa_Adapter SHALL automatically adjust transmission power and data rate to maintain connectivity.
-
-**Validates: Requirements 4.4**
-
-### Property 13: Acknowledgment Protocol
-*For any* data packet received by the Village_Server from a Farm_IoT_Sensor, an acknowledgment SHALL be sent back to confirm successful reception.
-
-**Validates: Requirements 4.5**
-
-### Property 14: Weather Forecast Completeness
-*For any* weather information request during a consultation, Mausam SHALL provide a 7-day forecast using current satellite and meteorological data specific to the farmer's location.
-
-**Validates: Requirements 5.1**
-
-### Property 15: Location-Specific Seasonal Analysis
-*For any* seasonal planning query, Mausam SHALL analyze historical climate patterns specific to the farmer's location and provide seasonal trend predictions.
-
-**Validates: Requirements 5.2**
-
-### Property 16: Irrigation Recommendation Integration
-*For any* irrigation planning query, Mausam SHALL generate watering schedules that integrate both predicted rainfall (from weather forecasts) and current soil moisture (from the farmer's Farm_IoT_Sensor).
-
-**Validates: Requirements 5.4**
-
-### Property 17: Market-Based Crop Profitability
-*For any* crop selection query, Vyapaar SHALL analyze cached market price data and generate profitability predictions for different crop options available to the farmer.
-
-**Validates: Requirements 6.1**
-
-### Property 18: Government Scheme Matching
-*For any* farmer situation that matches government scheme eligibility criteria, Vyapaar SHALL inform the farmer about relevant subsidies and support programs.
-
-**Validates: Requirements 6.2**
-
-### Property 19: Battery-Based Power Management
-*For any* Farm_IoT_Sensor, when battery level drops below 20%, sampling frequency SHALL be reduced to power-saving mode, and when below 10%, a low-battery alert SHALL be sent before entering deep sleep.
-
-**Validates: Requirements 7.2, 7.3**
-
-### Property 20: Village Server Function Prioritization
-*For any* Village_Server with low battery levels, critical functions (sensor data collection, emergency calls) SHALL be prioritized over non-essential processing.
-
-**Validates: Requirements 7.5**
-
-### Property 21: Bidirectional Synchronization
-*For any* sensor data received by the Village_Server, it SHALL be forwarded to the Central_Server, and AI-generated insights SHALL be sent back to the Village_Server for local caching.
-
-**Validates: Requirements 8.1, 8.2**
-
-### Property 22: Live Data with Cached Fallback
-*For any* farmer consultation, the Phone_Interface SHALL attempt to access live data from the Central_Server first, falling back to Village_Server cached data only when central connectivity is unavailable.
-
-**Validates: Requirements 8.3**
-
-### Property 23: Zero-Downtime Model Updates
-*For any* AI model update deployment, the Data_Sync_Module SHALL download and deploy the update to the Central_Server without interrupting ongoing consultations or data processing.
-
-**Validates: Requirements 8.4**
-
-### Property 24: SMS Summary Offering
-*For any* completed consultation, the Phone_Interface SHALL offer to send an SMS summary containing key recommendations and action items.
-
-**Validates: Requirements 9.2**
-
-### Property 25: Context-Aware Follow-Up
-*For any* follow-up question during a consultation, the Phone_Interface SHALL provide responses that incorporate the farmer's Sensor_ID context and previous conversation history.
-
-**Validates: Requirements 9.4**
-
-### Property 26: Proactive Alert with Callback
-*For any* critical alert generated by the system, an SMS notification SHALL be sent with an option for the farmer to call back for detailed consultation.
-
-**Validates: Requirements 9.5**
-
-### Property 27: Outcome-Data Association
-*For any* crop outcome reported by a farmer via phone, the Central_Server SHALL record the outcome and associate it with the farmer's historical sensor data and previous recommendations for that growing season.
-
-**Validates: Requirements 10.1**
-
-### Property 28: Community Pattern Integration
-*For any* farming practice identified as successful across multiple farms (based on sensor-validated outcomes), the Central_Server SHALL incorporate these patterns into future recommendations for similar conditions.
-
-**Validates: Requirements 10.2**
-
-### Property 29: Regional Recommendation Adaptation
-*For any* region where local environmental patterns emerge from aggregated sensor data, the Central_Server SHALL adapt recommendations to reflect these regional characteristics.
-
-**Validates: Requirements 10.3**
-
-### Property 30: Success-Weighted Recommendations
-*For any* recommendation generated, the Central_Server SHALL weight it based on local success rates and sensor-validated outcomes from the community.
-
-**Validates: Requirements 10.4**
-
-### Property 31: Privacy-Preserving Knowledge Sharing
-*For any* community insight contributed to the broader knowledge base, personally identifiable information SHALL be anonymized while preserving the agricultural value of the insight.
-
-**Validates: Requirements 10.5**
-
-### Property 32: Daily Sensor Diagnostics
-*For any* Farm_IoT_Sensor in daily operation, self-diagnostics SHALL be performed and sensor health status SHALL be reported to the Village_Server.
-
-**Validates: Requirements 11.2**
-
-### Property 33: Calibration Drift Detection and Alerting
-*For any* Farm_IoT_Sensor where calibration drift is detected through statistical analysis, the Village_Server SHALL alert operators and flag the specific Sensor_ID for recalibration.
-
-**Validates: Requirements 11.3**
-
-### Property 34: Anomaly-Based Maintenance Alerting
-*For any* sensor readings that are inconsistent or anomalous, the Central_Server SHALL flag the potentially faulty sensor and dispatch a maintenance alert containing the Sensor_ID and location.
-
-**Validates: Requirements 11.4**
-
-### Property 35: Post-Maintenance Validation
-*For any* Farm_IoT_Sensor after maintenance is performed, calibration SHALL be validated, status SHALL be updated, and normal operation SHALL resume with confirmation sent to the Village_Server.
-
-**Validates: Requirements 11.5**
-
-### Property 36: Data Encryption in Transit
-*For any* data transmitted via LoRa from Farm_IoT_Sensor to Village_Server, the data SHALL be encrypted using AES-128 encryption before transmission.
-
-**Validates: Requirements 12.1**
-
-### Property 37: PII Anonymization in Storage
-*For any* data stored on the Village_Server or Central_Server, personally identifiable information SHALL be anonymized while maintaining Sensor_ID associations for agricultural analysis.
-
-**Validates: Requirements 12.2**
-
-### Property 38: Secure Inter-Server Communication
-*For any* data transmitted between Village_Server and Central_Server, the Data_Sync_Module SHALL use TLS/SSL secure protocols and verify data integrity using checksums.
-
-**Validates: Requirements 12.3**
-
-### Property 39: Security Event Logging
-*For any* unauthorized access attempt to any system component, the system SHALL log the security event with timestamp, source, and attempted action, and SHALL enforce role-based access controls to block the attempt.
-
-**Validates: Requirements 12.4**
-
-### Property 40: Privacy-Preserving Data Deletion
-*For any* farmer requesting data deletion via phone, the Central_Server SHALL remove all personal data associated with their Sensor_ID while preserving anonymized insights for community learning.
-
-**Validates: Requirements 12.5**
+### Remote Monitoring
+- **Booth Health**: Battery levels, sensor status, AI model performance
+- **Mobile App Health**: Crash rates, performance metrics, offline usage patterns
+- **Usage Analytics**: Consultation frequency, popular queries, user satisfaction
+- **Predictive Maintenance**: Early warning for component failures
+- **Over-the-Air Updates**: Model updates and system patches when connectivity available
+- **A/B Testing**: Gradual rollout of new features to subset of users
+
+### Community Learning
+- **Federated Learning**: Aggregate insights from multiple booths and mobile users while preserving privacy
+- **Local Adaptation**: AI models adapt to regional farming practices and conditions
+- **Success Tracking**: Monitor recommendation outcomes and adjust algorithms
+- **Knowledge Sharing**: Best practices propagated across booth network and mobile app
+- **Translation Improvement**: User corrections improve translation quality over time
+- **Notification Optimization**: Learn optimal timing and content from user engagement
+
+### Mobile App Updates
+- **Incremental Updates**: Small, frequent updates for bug fixes and improvements
+- **Model Updates**: Background download of improved AI models
+- **Content Updates**: Fresh agricultural content and seasonal guides
+- **Feature Flags**: Enable/disable features remotely for testing
+- **Rollback Capability**: Quick revert if issues detected
 
 ## Technology Stack
 
-### Farm IoT Sensor Stack
-- **Microcontroller**: STM32L series (ultra-low-power ARM Cortex-M) or ESP32 (with deep sleep)
-- **LoRa Module**: SX1276/SX1278 transceiver (868/915 MHz depending on region)
-- **Sensors**:
-  - pH: Analog pH sensor with BNC connector
-  - NPK: Electrochemical sensors or optical spectrometry
-  - Moisture: Capacitive soil moisture sensor
-  - Temperature: DS18B20 or similar digital sensor
-  - Organic Carbon: Optical or electrochemical sensor
-  - EC: Conductivity probe
-- **Power Management**: TP4056 charge controller, voltage regulators, MOSFETs for sensor power switching
-- **Programming**: C/C++ with Arduino or STM32 HAL
-- **Communication Protocol**: LoRaWAN or custom LoRa protocol
+### Booth Core Technologies
+- **AI Framework**: PyTorch/TensorFlow Lite for edge inference
+- **Speech Processing**: Whisper (quantized) for ASR, Coqui TTS for synthesis
+- **Database**: SQLite for local data storage
+- **Communication**: MQTT for device communication, REST APIs for cloud sync
+- **Hardware Interface**: Python with GPIO libraries for sensor integration
 
-### Village Server Stack
-- **Hardware**: Raspberry Pi 4 (4GB) or equivalent SBC
-- **Operating System**: Ubuntu Server 22.04 LTS (ARM64) or Raspberry Pi OS Lite
-- **LoRa Gateway**: RAK7244 or Dragino LPS8 (8-channel LoRa concentrator)
-- **Database**: SQLite for local storage (lightweight, embedded)
-- **Programming Languages**:
-  - Python 3.10+ for data processing and sync logic
-  - Bash scripts for system management
-- **Key Libraries**:
-  - `pyLoRa` or `chirpstack` for LoRa gateway management
-  - `requests` for HTTP API communication
-  - `sqlite3` for database operations
-  - `cryptography` for encryption
-- **Containerization**: Docker for service isolation (optional, resource-permitting)
-- **Process Management**: systemd for service orchestration
-- **Monitoring**: Prometheus node exporter + custom metrics
+### Mobile Technologies
+- **Mobile Frameworks**: 
+  - **iOS**: Swift with Core ML for on-device AI
+  - **Android**: Kotlin with TensorFlow Lite
+  - **Shared Logic**: Kotlin Multiplatform for business logic
+- **AI Models**: TensorFlow Lite, Core ML for on-device inference
+- **Translation**: On-device ML Kit for offline translation, Cloud Translation API for complex queries
+- **Push Notifications**: Firebase Cloud Messaging (FCM), Apple Push Notification Service (APNs)
+- **Local Storage**: SQLite for structured data, encrypted file storage for models
+- **Networking**: Retrofit (Android), URLSession (iOS) with offline-first architecture
+- **Voice**: Speech Recognition API (iOS), Speech-to-Text API (Android)
 
-### Central Server Stack
+### Voice Call Technologies
+- **Telephony Infrastructure**:
+  - **SIP Server**: Asterisk or FreeSWITCH for call handling and routing
+  - **Cloud Telephony**: Twilio or Exotel for telecom provider integration
+  - **WebRTC Gateway**: For future web-based calling support
+  - **SMS Gateway**: Twilio SMS or MSG91 for consultation summaries
+- **Speech Processing**:
+  - **ASR Engine**: Google Cloud Speech-to-Text (telephony model) or Azure Speech Services
+  - **TTS Engine**: Google Cloud Text-to-Speech (WaveNet) or Azure Neural TTS
+  - **Audio Codec**: Opus codec for efficient audio transmission
+  - **Noise Reduction**: WebRTC Audio Processing for noise cancellation
+- **IVR System**:
+  - **IVR Framework**: Twilio Studio or custom Asterisk AGI scripts
+  - **DTMF Processing**: Built-in SIP server DTMF detection
+  - **Menu Management**: Dynamic menu generation via backend API
+- **Backend Services**:
+  - **Call Orchestration**: Node.js/Python microservices for call flow management
+  - **Session Management**: Redis for real-time call session state
+  - **Queue Management**: RabbitMQ for call queuing and routing
+  - **Call Recording**: Asterisk recording module with S3 storage
+- **Monitoring**:
+  - **Call Analytics**: Elasticsearch for call logs and analytics
+  - **Quality Monitoring**: Real-time dashboard with Grafana
+  - **Alert System**: PagerDuty for system issues and high wait times
 
-#### Infrastructure
-- **Cloud Provider**: AWS, Azure, or GCP (multi-region deployment)
-- **Container Orchestration**: Kubernetes (EKS/AKS/GKE) for auto-scaling
-- **Load Balancer**: Cloud-native load balancers (ALB/Azure LB/GCP LB)
-- **CDN**: CloudFront/Azure CDN for static content delivery
+### Cloud Technologies
+- **Backend**: Node.js/Python microservices architecture
+- **Database**: PostgreSQL for structured data, MongoDB for consultation logs
+- **Message Queue**: RabbitMQ for notification dispatch and call routing
+- **Translation Service**: Google Cloud Translation API with custom agricultural glossaries
+- **Push Notification Gateway**: Firebase Admin SDK
+- **Model Serving**: TensorFlow Serving for cloud AI inference
+- **CDN**: CloudFlare for content delivery and model distribution
+- **Monitoring**: Prometheus + Grafana for metrics, Sentry for error tracking
+- **Telephony Integration**: Twilio/Exotel APIs for call management
 
-#### Backend Services
-- **Programming Language**: Python 3.10+ (primary), Node.js (telephony integration)
-- **Web Framework**: FastAPI (Python) for REST APIs
-- **AI/ML Framework**: 
-  - PyTorch or TensorFlow for model inference
-  - Hugging Face Transformers for LLM integration
-  - scikit-learn for traditional ML models
-- **Task Queue**: Celery with Redis for asynchronous processing
-- **Caching**: Redis for session management and caching
-- **Message Queue**: RabbitMQ or AWS SQS for inter-service communication
-
-#### Databases
-- **Time-Series**: InfluxDB or TimescaleDB (PostgreSQL extension) for sensor data
-- **Document Store**: MongoDB for consultation logs and farmer profiles
-- **Relational**: PostgreSQL for structured data (farmers, sensors, villages, users)
-- **Object Storage**: AWS S3, Azure Blob, or GCP Cloud Storage for large files
-
-#### AI/ML Components
-- **Language Models**: 
-  - OpenAI GPT-4 API or open-source alternatives (Llama 2, Mistral)
-  - Fine-tuned models for agricultural domain
-  - Quantized models for cost efficiency
-- **Speech Recognition**: 
-  - Google Cloud Speech-to-Text or Azure Speech Services
-  - Whisper (OpenAI) for offline/self-hosted option
-  - Custom acoustic models for Indian languages and accents
-- **Speech Synthesis**: 
-  - Google Cloud Text-to-Speech or Azure TTS
-  - Coqui TTS for open-source alternative
-  - Neural voices for natural-sounding output
-- **Soil Analysis Models**: 
-  - Custom regression models (Random Forest, XGBoost)
-  - Neural networks for complex pattern recognition
-- **Weather Forecasting**: 
-  - Integration with IMD (India Meteorological Department) APIs
-  - OpenWeather API for global coverage
-  - Time-series models (LSTM, Prophet) for local predictions
-- **Market Prediction**: 
-  - Time-series forecasting (ARIMA, Prophet)
-  - Ensemble models for price prediction
-
-#### Telephony Integration
-- **Platform**: Twilio, Exotel, or local telecom provider APIs
-- **Features**: 
-  - IVR (Interactive Voice Response)
-  - Call recording and transcription
-  - SMS gateway integration
-  - WebRTC for voice streaming
-- **Programming**: Node.js or Python with telephony SDKs
-
-#### Monitoring and Observability
-- **Metrics**: Prometheus + Grafana for visualization
-- **Logging**: ELK Stack (Elasticsearch, Logstash, Kibana) or Loki
-- **Tracing**: Jaeger or OpenTelemetry for distributed tracing
-- **Alerting**: PagerDuty or Opsgenie for on-call management
-- **APM**: New Relic or Datadog for application performance monitoring
-
-### Development and Deployment
-
-#### Development Tools
-- **Version Control**: Git with GitHub/GitLab
-- **CI/CD**: GitHub Actions, GitLab CI, or Jenkins
-- **Testing**: 
-  - pytest for Python unit/integration tests
-  - Locust or k6 for load testing
-  - Postman/Newman for API testing
-- **Code Quality**: 
-  - Black, isort, flake8 for Python linting
-  - mypy for type checking
-  - SonarQube for code analysis
-
-#### Deployment Strategy
-- **Infrastructure as Code**: Terraform or AWS CloudFormation
-- **Configuration Management**: Ansible for village server provisioning
-- **Container Registry**: Docker Hub, AWS ECR, or Azure ACR
-- **Secrets Management**: AWS Secrets Manager, Azure Key Vault, or HashiCorp Vault
-- **Deployment Pattern**: 
-  - Blue-green deployment for zero-downtime updates
-  - Canary releases for gradual rollout
-  - Feature flags for controlled feature enablement
-
-### Security Stack
-- **Encryption**: 
-  - TLS 1.3 for all network communication
-  - AES-128/256 for data at rest
-  - End-to-end encryption for sensitive data
-- **Authentication**: 
-  - JWT tokens for API authentication
-  - OAuth 2.0 for third-party integrations
-  - Multi-factor authentication for admin access
-- **Firewall**: Cloud-native firewalls (Security Groups, NSGs)
-- **DDoS Protection**: AWS Shield, Azure DDoS Protection
-- **Vulnerability Scanning**: Snyk, Trivy for container scanning
-- **Penetration Testing**: Regular security audits and pen tests
-
-### Data Pipeline
-- **ETL**: Apache Airflow for data pipeline orchestration
-- **Stream Processing**: Apache Kafka or AWS Kinesis for real-time data streams
-- **Batch Processing**: Apache Spark for large-scale data processing
-- **Data Warehouse**: Snowflake or BigQuery for analytics
-- **BI Tools**: Tableau, Metabase, or Superset for dashboards
+### Development Approach
+- **Modular Architecture**: Independent agent development and testing
+- **Containerization**: Docker containers for easy deployment and updates (booth, cloud, and telephony services)
+- **Version Control**: Git-based model and code versioning
+- **Testing Strategy**: Unit tests, integration tests, field testing protocols, call quality testing, and A/B testing
+- **CI/CD**: Automated testing and deployment pipelines
+- **Localization**: i18n framework with community-contributed translations
+- **Call Testing**: Automated call flow testing with synthetic voices
 
 ## Risk Mitigation
 
 ### Technical Risks
 
-#### Hardware Failures
+**Booth System**:
+- **Hardware Failure**: Redundant sensors, graceful degradation
+- **Power Outages**: Extended battery backup, power-efficient operation modes
+- **Model Accuracy**: Continuous validation, human expert review integration
+- **Connectivity Issues**: Robust offline operation, intelligent sync retry logic
 
-**Risk**: Farm IoT sensors or village servers fail due to environmental conditions or component degradation
+**Mobile System**:
+- **Device Fragmentation**: Support for wide range of Android/iOS versions
+- **Storage Constraints**: Intelligent cache management, user-configurable storage limits
+- **Battery Drain**: Optimized background processing, configurable sync frequency
+- **Translation Quality**: Fallback to transliteration, user feedback for improvements
+- **Offline Limitations**: Clear communication of reduced capabilities, seamless online transition
 
-**Mitigation**:
-- **Redundant Sensors**: Deploy multiple sensors per farm for critical measurements
-- **Graceful Degradation**: System continues with partial sensor data, flags missing sensors
-- **Weather-Resistant Design**: IP67-rated enclosures, conformal coating on PCBs
-- **Predictive Maintenance**: Monitor component health, replace before failure
-- **Local Spare Parts**: Maintain inventory at village level for quick replacement
-- **Modular Design**: Easy component replacement without specialized tools
-
-**Contingency**: If sensor fails, farmers can still call for advice based on historical data and regional patterns
-
-#### Power Outages
-
-**Risk**: Extended cloudy periods or component failures lead to power loss
-
-**Mitigation**:
-- **Oversized Solar Arrays**: 150% of average daily consumption
-- **Large Battery Banks**: 3-day autonomy for sensors, 2-day for village servers
-- **Tiered Power Management**: Automatic reduction of non-critical functions
-- **Power Monitoring**: Real-time alerts for battery levels and charging issues
-- **Backup Power Options**: Optional grid connection or generator for village servers
-
-**Contingency**: Sensors enter deep sleep and resume when power restored; village servers cache data and sync when online
-
-#### Network Connectivity Issues
-
-**Risk**: Cellular network outages or poor coverage prevent data synchronization
-
-**Mitigation**:
-- **Local Caching**: Village servers store 30 days of data locally
-- **Offline Operation**: Farmers can still call and receive cached recommendations
-- **Retry Logic**: Exponential backoff with jitter for sync retries
-- **Multiple Connectivity Options**: Cellular + WiFi fallback
-- **Data Compression**: Minimize bandwidth requirements
-- **Priority Queuing**: Critical data synced first when connectivity restored
-
-**Contingency**: System operates in degraded mode with cached data; full functionality restored when connectivity returns
-
-#### AI Model Accuracy
-
-**Risk**: AI recommendations are incorrect or harmful to crops
-
-**Mitigation**:
-- **Expert Validation**: Agronomist review of model outputs before deployment
-- **A/B Testing**: Gradual rollout with control groups
-- **Outcome Tracking**: Monitor crop results and adjust models
-- **Confidence Scoring**: Flag low-confidence recommendations for human review
-- **Fallback to Rules**: Rule-based expert system as backup for ML models
-- **Continuous Learning**: Models improve based on real-world outcomes
-- **Human-in-the-Loop**: Critical decisions (e.g., pesticide use) flagged for expert review
-
-**Contingency**: Farmers can request second opinion or escalation to human agronomist
-
-#### Data Quality Issues
-
-**Risk**: Sensor calibration drift or malfunction leads to incorrect readings
-
-**Mitigation**:
-- **Cross-Sensor Validation**: Compare readings across multiple sensors
-- **Temporal Consistency**: Flag sudden changes that don't match patterns
-- **Spatial Consistency**: Compare with nearby farms
-- **Statistical Outlier Detection**: Automatic flagging of anomalous readings
-- **Regular Calibration**: Scheduled calibration checks every 6 months
-- **Sensor Self-Diagnostics**: Built-in health checks and error reporting
-
-**Contingency**: System flags questionable data and requests manual verification before making recommendations
+**Cloud Infrastructure**:
+- **Service Outages**: Multi-region deployment, automatic failover
+- **Scaling Issues**: Auto-scaling infrastructure, load balancing
+- **Data Loss**: Regular backups, point-in-time recovery
+- **Security Breaches**: Defense in depth, regular security audits
 
 ### Operational Risks
+- **User Adoption**: Extensive community engagement, local language support, gradual rollout
+- **Maintenance Access**: Remote diagnostics, local technician training
+- **Data Quality**: Sensor calibration protocols, data validation algorithms
+- **Environmental Factors**: Weather-resistant enclosure, dust protection (booth)
+- **Network Reliability**: Offline-first design, graceful degradation
+- **Translation Errors**: Community review, continuous improvement from feedback
+- **Notification Fatigue**: Smart frequency control, user preference management
+- **Call Quality Issues**: Noise cancellation, automatic quality monitoring, fallback to DTMF
+- **High Call Volume**: Auto-scaling infrastructure, queue management, callback options
+- **Telephony Costs**: Efficient call routing, duration optimization, SMS offloading
 
-#### User Adoption
+### Mitigation Strategies
 
-**Risk**: Farmers don't trust or use the system
+**For Mobile Adoption**:
+- **Onboarding**: Interactive tutorial in local language
+- **Offline Demo**: Showcase offline capabilities during first launch
+- **Community Champions**: Train local farmers as app ambassadors
+- **Feedback Loop**: In-app feedback mechanism for continuous improvement
 
-**Mitigation**:
-- **Community Engagement**: Work with local leaders and early adopters
-- **Demonstration Farms**: Showcase successful outcomes
-- **Local Language Support**: All interactions in farmer's native language
-- **Simple Interface**: Phone-based, no technology barriers
-- **Free or Subsidized**: Remove financial barriers to adoption
-- **Training Programs**: Village-level training and support
-- **Success Stories**: Share testimonials and case studies
+**For Translation Quality**:
+- **Agricultural Glossaries**: Curated term databases for each language
+- **Community Validation**: Local experts review translations
+- **Continuous Learning**: User corrections improve future translations
+- **Fallback Mechanisms**: Show original text if translation confidence is low
 
-**Contingency**: Pilot program with small group, iterate based on feedback before scaling
+**For Voice Call Quality**:
+- **Telephony-Optimized ASR**: Models specifically trained for phone audio quality
+- **Adaptive Noise Cancellation**: Real-time adjustment based on background noise
+- **Quality Monitoring**: Automatic detection of poor call quality with proactive handling
+- **DTMF Fallback**: Keypad-based navigation when speech recognition fails
+- **Call Retry**: Automatic callback offer if call quality is too poor
+- **Regional Servers**: Reduce latency with geographically distributed infrastructure
 
-#### Maintenance Access
+**For Call Volume Management**:
+- **Predictive Scaling**: Auto-scale resources based on historical patterns and events
+- **Intelligent Queuing**: Priority routing for urgent queries, callback options for routine queries
+- **SMS Deflection**: Suggest SMS-based queries during extreme peak times
+- **Off-Peak Incentives**: Encourage calls during low-traffic hours with faster service
+- **Multi-Channel Distribution**: Promote mobile app and booth for non-urgent queries
 
-**Risk**: Remote locations make maintenance difficult and expensive
+**For Cost Control**:
+- **Call Duration Optimization**: AI trained to provide concise, actionable advice
+- **SMS Follow-Up**: Send detailed recommendations via SMS to reduce call time
+- **Efficient Routing**: Minimize telecom costs through intelligent geographic routing
+- **Caching**: Cache common responses to reduce AI processing costs
+- **Toll-Free Optimization**: Negotiate bulk rates with telecom providers
 
-**Mitigation**:
-- **Remote Diagnostics**: 90% of issues resolved remotely
-- **Local Technician Training**: Train village-level technicians for basic maintenance
-- **Modular Design**: Easy component swaps without specialized skills
-- **Predictive Maintenance**: Schedule maintenance during planned visits
-- **Spare Parts Network**: Distributed inventory at regional hubs
-- **OTA Updates**: Software fixes deployed remotely
+**For System Reliability**:
+- **Graceful Degradation**: Core features work even when advanced features fail
+- **Clear Status Indicators**: Users always know system state (online/offline/syncing)
+- **Automatic Recovery**: Self-healing systems that recover from transient failures
+- **User Communication**: Proactive notifications about system status and issues
+- **Redundancy**: Multiple telephony providers for failover
+- **Call Recording**: Backup for quality assurance and dispute resolution
 
-**Contingency**: Partner with local NGOs or agricultural cooperatives for maintenance support
+## Correctness Properties
 
-#### Data Privacy Concerns
+A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.
 
-**Risk**: Farmers worry about data misuse or surveillance
+### Mobile Multilingual Support Properties
 
-**Mitigation**:
-- **Transparency**: Clear communication about data collection and use
-- **Anonymization**: Personal data separated from analytics
-- **User Control**: Farmers can request data deletion
-- **No Third-Party Sharing**: Data used only for agricultural guidance
-- **Local Storage**: Sensitive data stays on village servers when possible
-- **Privacy Policy**: Simple, translated privacy policy
+**Property 1: Multi-agent query processing consistency**
+*For any* query submitted through the mobile app, the query SHALL be processed by the same multi-agent AI system (Krishi_Sahayak, Bhoomi, Mausam, Vyapaar) as the booth system, and the response SHALL be delivered in the farmer's selected language.
+**Validates: Requirements 13.2**
 
-**Contingency**: Opt-in model where farmers explicitly consent; opt-out options available
+**Property 2: Translation round-trip preservation**
+*For any* query and response pair, translating from the farmer's language to the AI processing language and back SHALL preserve the semantic meaning and agricultural terminology accuracy.
+**Validates: Requirements 13.3**
 
-#### Scalability Challenges
+**Property 3: Context preservation across language switches**
+*For any* active consultation session, switching the interface language SHALL preserve all conversation context, history, and state, allowing the consultation to continue seamlessly in the new language.
+**Validates: Requirements 13.4**
 
-**Risk**: System can't handle rapid growth in users or data volume
+**Property 4: Voice recognition accuracy parity**
+*For any* voice input in supported local languages, the mobile speech-to-text accuracy SHALL meet or exceed the booth system's accuracy thresholds (>90% in quiet conditions, >80% with background noise).
+**Validates: Requirements 13.5**
 
-**Mitigation**:
-- **Cloud Auto-Scaling**: Automatic resource scaling based on demand
-- **Distributed Architecture**: No single point of bottleneck
-- **Database Sharding**: Horizontal scaling for data storage
-- **Load Testing**: Regular testing at 10x expected load
-- **Capacity Planning**: Monitor growth and plan infrastructure ahead
-- **Modular Design**: Add capacity incrementally as needed
+### Mobile Notification Properties
 
-**Contingency**: Gradual rollout with capacity checkpoints; pause expansion if limits reached
+**Property 5: Critical notification delivery completeness**
+*For any* critical event (weather alert, significant market change, seasonal activity due, or soil analysis completion), a push notification SHALL be generated and delivered to all affected farmers with appropriate content in their preferred language.
+**Validates: Requirements 14.1, 14.2, 14.3, 14.4**
 
-### Environmental Risks
+**Property 6: Notification preference compliance**
+*For any* notification and any farmer's preference settings (frequency, timing, notification types), the notification delivery SHALL respect all configured preferences, with critical alerts overriding non-critical preference restrictions.
+**Validates: Requirements 14.5**
 
-#### Extreme Weather
+### Offline Mobile AI Properties
 
-**Risk**: Floods, storms, or extreme heat damage equipment
+**Property 7: Offline query processing capability**
+*For any* common agricultural query when network connectivity is unavailable, the mobile app SHALL process the query using on-device AI models and cached data, providing a response within acceptable time limits (<8 seconds).
+**Validates: Requirements 15.2**
 
-**Mitigation**:
-- **Weather-Resistant Enclosures**: IP67 rating, UV-resistant materials
-- **Elevated Installation**: Sensors and servers mounted above flood levels
-- **Lightning Protection**: Surge protectors and grounding
-- **Temperature Management**: Passive cooling, thermal shutdown protection
-- **Redundant Deployment**: Multiple sensors per area for resilience
+**Property 8: Offline-online synchronization completeness**
+*For any* consultation session conducted offline, when connectivity is restored, the system SHALL synchronize the complete consultation history, update all cached data, and enhance previous offline responses with current information without data loss.
+**Validates: Requirements 15.3, 15.4**
 
-**Contingency**: Insurance coverage for equipment; rapid replacement program
+**Property 9: Storage prioritization under constraints**
+*For any* device with limited storage space, the mobile app SHALL prioritize essential data (AI models, recent weather, user's crop data) over non-essential data, and SHALL allow farmers to manually manage offline content while maintaining core functionality.
+**Validates: Requirements 15.5**
 
-#### Dust and Contamination
+### Cross-Platform Integration Properties
 
-**Risk**: Dust, moisture, or agricultural chemicals damage sensors
+**Property 10: Booth-mobile data consistency**
+*For any* farmer with both booth consultations and mobile app usage, the consultation history, soil analysis results, and recommendations SHALL be consistent and accessible across both platforms after synchronization.
+**Validates: Requirements 13.2, 14.4** (implicit integration requirement)
 
-**Mitigation**:
-- **Sealed Enclosures**: Prevent dust and moisture ingress
-- **Conformal Coating**: Protect PCBs from moisture and chemicals
-- **Regular Cleaning**: Scheduled maintenance includes cleaning
-- **Sensor Protection**: Removable covers for sensor probes
-- **Air Filters**: For village server enclosures
+**Property 11: Multilingual consistency across platforms**
+*For any* supported language, the agricultural terminology, recommendations, and user interface elements SHALL maintain consistent translations and meanings across both booth and mobile platforms.
+**Validates: Requirements 13.1, 13.2, 13.3** (implicit consistency requirement)
 
-**Contingency**: Replaceable sensor probes; full sensor replacement if contaminated
+### Voice Call System Properties
 
-### Security Risks
+**Property 12: Voice call multi-agent processing consistency**
+*For any* query submitted through the voice call system, the query SHALL be processed by the same multi-agent AI system (Krishi_Sahayak, Bhoomi, Mausam, Vyapaar) as the booth and mobile systems, and the response SHALL be delivered through the phone line in the caller's selected language.
+**Validates: Requirements 16.2**
 
-#### Unauthorized Access
+**Property 13: Call language detection and selection**
+*For any* incoming call, the system SHALL either automatically detect the caller's language from initial speech or provide an IVR menu for language selection, and SHALL conduct the entire consultation in the selected language.
+**Validates: Requirements 16.1, 16.3**
 
-**Risk**: Malicious actors access farmer data or manipulate recommendations
+**Property 14: Voice call consultation synchronization**
+*For any* completed voice call consultation, if the caller has an account (identified by phone number or farmer ID), the consultation history SHALL be synced to their profile and accessible across booth, mobile, and future call interactions.
+**Validates: Requirements 16.4, 16.7**
 
-**Mitigation**:
-- **Encryption**: All data encrypted in transit and at rest
-- **Authentication**: Strong authentication for all system access
-- **Access Control**: Role-based permissions, principle of least privilege
-- **Audit Logging**: All access logged and monitored
-- **Security Monitoring**: Real-time threat detection
-- **Regular Security Audits**: Penetration testing and vulnerability scanning
+**Property 15: Call quality fallback mechanism**
+*For any* voice call where speech recognition confidence falls below threshold or call quality is poor, the system SHALL automatically offer DTMF fallback options for critical inputs while maintaining consultation continuity.
+**Validates: Requirements 16.5**
 
-**Contingency**: Incident response plan with rapid containment and notification
+**Property 16: Concurrent call handling capacity**
+*For any* period with multiple simultaneous incoming calls, the system SHALL handle concurrent calls up to capacity, queue additional calls with wait time announcements, and offer callback options when queue exceeds threshold.
+**Validates: Requirements 16.6**
 
-#### Data Breaches
+**Property 17: Cross-platform consultation context**
+*For any* farmer with previous consultations on booth or mobile, when they call the voice system, the system SHALL access their consultation history and provide contextual follow-up guidance referencing previous interactions.
+**Validates: Requirements 16.7**
 
-**Risk**: Farmer data exposed through security breach
+**Property 18: Call duration optimization**
+*For any* voice call consultation, the system SHALL optimize conversation flow to provide complete, actionable recommendations while minimizing call duration, with option to send detailed information via SMS.
+**Validates: Requirements 16.8**
 
-**Mitigation**:
-- **Data Minimization**: Collect only necessary information
-- **Anonymization**: Separate personal identifiers from analytics
-- **Encryption**: Strong encryption for all sensitive data
-- **Access Monitoring**: Alert on unusual access patterns
-- **Compliance**: Follow data protection regulations (GDPR, local laws)
-- **Breach Response Plan**: Rapid notification and remediation
+**Property 19: Voice call ASR accuracy for telephony**
+*For any* speech input during a voice call, the ASR system SHALL achieve >85% accuracy for standard telephony audio quality and >75% accuracy for poor line quality, with automatic retry for low-confidence recognition.
+**Validates: Requirements 16.2, 16.5** (implicit accuracy requirement)
 
-**Contingency**: Cyber insurance; legal compliance with breach notification requirements
+### Testing Strategy
 
-#### System Sabotage
+**Dual Testing Approach**:
+The system requires both unit testing and property-based testing for comprehensive coverage:
 
-**Risk**: Malicious actors disrupt service or provide false information
+- **Unit tests**: Verify specific examples, edge cases, and error conditions
+- **Property tests**: Verify universal properties across all inputs
 
-**Mitigation**:
-- **Input Validation**: Validate all sensor data and user inputs
-- **Anomaly Detection**: Flag unusual patterns or suspicious activity
-- **Rate Limiting**: Prevent abuse of phone/SMS systems
-- **Redundancy**: Multiple data sources for critical information
-- **Integrity Checks**: Cryptographic verification of data and updates
-- **Monitoring**: Real-time alerting on system anomalies
+Both approaches are complementary and necessary. Unit tests catch concrete bugs in specific scenarios, while property tests verify general correctness across a wide range of inputs.
 
-**Contingency**: Rapid rollback capability; manual override for critical functions
+**Property-Based Testing Configuration**:
+- **Testing Library**: Use fast-check (JavaScript/TypeScript), Hypothesis (Python), or SwiftCheck (iOS) for property-based testing
+- **Minimum Iterations**: 100 iterations per property test to ensure adequate coverage through randomization
+- **Test Tagging**: Each property test MUST include a comment referencing the design document property
+- **Tag Format**: `// Feature: krishi-mitra, Property {number}: {property_text}`
 
-This comprehensive risk mitigation strategy ensures the KrishiMitra system remains reliable, secure, and effective even in challenging rural environments with limited infrastructure.
+**Mobile-Specific Testing**:
+
+1. **Translation Testing**:
+   - Unit tests for specific agricultural term translations
+   - Property tests for round-trip translation preservation (Property 2)
+   - Edge cases: special characters, long text, mixed languages
+
+2. **Offline Capability Testing**:
+   - Unit tests for specific offline scenarios (no network, intermittent network)
+   - Property tests for offline query processing (Property 7)
+   - Property tests for sync completeness (Property 8)
+   - Edge cases: storage full, corrupted cache, interrupted sync
+
+3. **Notification Testing**:
+   - Unit tests for specific notification types and preferences
+   - Property tests for notification delivery (Property 5)
+   - Property tests for preference compliance (Property 6)
+   - Edge cases: device offline, notification permission denied, quiet hours
+
+4. **Cross-Platform Testing**:
+   - Integration tests for booth-mobile data flow
+   - Property tests for data consistency (Property 10)
+   - Property tests for multilingual consistency (Property 11)
+   - End-to-end tests for complete user journeys
+
+**Performance Testing**:
+- Load testing for concurrent mobile users (target: 1000+ simultaneous users)
+- Notification throughput testing (target: 10,000+ notifications/minute)
+- Offline AI performance testing (target: <8 seconds for common queries)
+- Translation latency testing (target: <2 seconds for AI responses)
+- Battery consumption testing (target: <5% battery per hour of active use)
+
+**Field Testing**:
+- Beta testing with farmers in target regions
+- Multilingual accuracy validation with native speakers
+- Offline capability testing in areas with poor connectivity
+- Notification effectiveness and timing optimization
+- User experience testing across different device types and OS versions
+
+This design provides a comprehensive foundation for implementing the KrishiMitra system while addressing all requirements and ensuring robust, scalable operation in rural agricultural environments.
+
+## Mobile Integration Summary
+
+The mobile application extends KrishiMitra's reach beyond physical booths, providing farmers with:
+
+1. **Anytime Access**: AI-powered agricultural guidance available 24/7 on smartphones
+2. **Multilingual Support**: Seamless interaction in local languages with high-quality translation
+3. **Offline Capability**: Essential features work without internet connectivity
+4. **Proactive Alerts**: Timely push notifications for weather, markets, and farming activities
+5. **Unified Experience**: Consistent interface and data across booth and mobile platforms
+
+The mobile system complements rather than replaces the booth system:
+- **Booths**: Provide comprehensive services including physical soil analysis, printed documentation, and serve farmers without smartphones
+- **Mobile Apps**: Extend AI assistance to smartphone users, enable remote consultations, and provide proactive notifications
+
+Together, they create a comprehensive agricultural intelligence ecosystem that maximizes accessibility and impact across diverse farmer populations.

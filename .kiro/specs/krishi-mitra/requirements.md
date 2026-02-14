@@ -11,15 +11,15 @@ KrishiMitra is a distributed agricultural intelligence system designed to democr
 - **Bhoomi**: The soil agent specializing in soil health and nutrient management
 - **Mausam**: The climate agent expert in weather patterns and climate risk assessment
 - **Vyapaar**: The market agent focused on agricultural markets and economic optimization
-- **Farm_IoT_Sensor**: Individual solar-powered sensor unit deployed on each farm, measuring pH, NPK, moisture, temperature, organic carbon, and electrical conductivity
-- **Sensor_ID**: Unique identifier assigned to each Farm_IoT_Sensor for tracking and data association
-- **LoRa_Adapter**: Long-range, low-power wireless communication module enabling sensor-to-village-server connectivity over several kilometers
-- **Village_Server**: Local edge computing unit that aggregates sensor data from multiple farms and handles initial processing
-- **Central_Server**: Cloud-based processing hub that runs AI agents and coordinates with multiple village servers
-- **Phone_Interface**: Voice-based telephony system enabling farmers to call and interact with AI agents
-- **Data_Sync_Module**: Component responsible for bidirectional synchronization between village servers and central server
-- **Consultation_Session**: A complete interaction cycle from farmer phone call initiation to recommendation delivery
-- **Live_Data_Stream**: Real-time sensor data feed from farms to village server
+- **Edge_AI_Unit**: The local computing hardware (Jetson Nano/RPi) that processes AI workloads offline
+- **Soil_Sensor_Array**: The collection of sensors measuring pH, NPK, moisture, temperature, organic carbon, and electrical conductivity
+- **Voice_Interface**: The speech recognition and synthesis system supporting local languages
+- **Booth_Controller**: The main system controller managing all hardware components and power
+- **Data_Sync_Module**: The component responsible for periodic cloud synchronization when connectivity is available
+- **Consultation_Session**: A complete interaction cycle from farmer arrival to recommendation delivery
+- **Mobile_AI_Interface**: The smartphone application interface that provides AI assistance with multilingual support
+- **Mobile_Notification_Service**: The push notification system that delivers timely alerts and updates to farmers' smartphones
+- **Voice_Call_System**: The telephony-based interaction system that enables farmers to access KrishiMitra through traditional phone calls using IVR and speech processing
 
 ## Requirements
 
@@ -161,8 +161,59 @@ KrishiMitra is a distributed agricultural intelligence system designed to democr
 
 #### Acceptance Criteria
 
-1. WHEN sensor data is transmitted via LoRa, THE Farm_IoT_Sensor SHALL encrypt data using AES-128 encryption before transmission
-2. WHEN data is stored on the Village_Server or Central_Server, THE system SHALL anonymize personally identifiable information while maintaining Sensor_ID associations
-3. WHEN data is transmitted between Village_Server and Central_Server, THE Data_Sync_Module SHALL use TLS/SSL secure protocols and verify data integrity
-4. WHEN unauthorized access is attempted to any system component, THE system SHALL log security events and implement role-based access controls
-5. WHEN farmers request data deletion via phone, THE Central_Server SHALL remove personal data associated with their Sensor_ID while preserving anonymized insights for community learning
+1. WHEN personal information is collected, THE Booth_Controller SHALL encrypt all data using industry-standard encryption
+2. WHEN consultation data is stored, THE Booth_Controller SHALL anonymize personally identifiable information
+3. WHEN data is transmitted, THE Data_Sync_Module SHALL use secure protocols and verify data integrity
+4. WHEN unauthorized access is attempted, THE Booth_Controller SHALL log security events and implement access controls
+5. WHEN farmers request data deletion, THE Booth_Controller SHALL remove personal data while preserving anonymized insights
+
+### Requirement 13: Mobile AI Assistant with Multilingual Support
+
+**User Story:** As a smartphone user, I want to access KrishiMitra's AI assistance from my mobile device in my preferred language, so that I can get farming guidance anytime without visiting the physical booth and without language barriers.
+
+#### Acceptance Criteria
+
+1. WHEN a farmer installs the mobile app, THE Mobile_AI_Interface SHALL detect the device language and offer support in the farmer's preferred local language
+2. WHEN a farmer submits a query through the mobile app, THE Mobile_AI_Interface SHALL process the query using the same multi-agent AI system (Krishi_Sahayak, Bhoomi, Mausam, Vyapaar) and provide responses in the farmer's selected language
+3. WHEN language translation is needed, THE Mobile_AI_Interface SHALL translate queries and responses seamlessly between the farmer's language and the AI processing language without accuracy loss
+4. WHEN a farmer switches languages, THE Mobile_AI_Interface SHALL maintain conversation context and continue the consultation in the new language
+5. WHEN voice input is used on mobile, THE Mobile_AI_Interface SHALL support speech-to-text in multiple local languages with the same accuracy as the booth system
+
+### Requirement 14: Mobile Push Notifications and Updates
+
+**User Story:** As a farmer using the mobile app, I want to receive timely alerts and updates on my smartphone, so that I can stay informed about weather changes, market prices, and farming recommendations without actively checking the app.
+
+#### Acceptance Criteria
+
+1. WHEN critical weather events are predicted, THE Mobile_Notification_Service SHALL send push notifications with early warnings and protective measures in the farmer's language
+2. WHEN market prices change significantly, THE Mobile_Notification_Service SHALL alert farmers about favorable selling opportunities or price drops for inputs
+3. WHEN seasonal farming activities are due, THE Mobile_Notification_Service SHALL send reminders for planting, fertilization, irrigation, or harvesting based on the farmer's crop calendar
+4. WHEN soil analysis results are ready, THE Mobile_Notification_Service SHALL notify farmers and provide a summary with actionable recommendations
+5. WHEN farmers customize notification preferences, THE Mobile_Notification_Service SHALL respect their settings for frequency, timing, and notification types
+
+### Requirement 15: Offline Mobile AI Capabilities
+
+**User Story:** As a farmer with intermittent mobile connectivity, I want to access basic AI assistance on my smartphone even when offline, so that I can get farming guidance regardless of network availability.
+
+#### Acceptance Criteria
+
+1. WHEN the mobile app is installed, THE Mobile_AI_Interface SHALL download essential AI models and cached data for offline operation
+2. WHEN network connectivity is unavailable, THE Mobile_AI_Interface SHALL process common queries using on-device AI models and cached agricultural data
+3. WHEN offline queries are submitted, THE Mobile_AI_Interface SHALL provide responses based on locally stored information and sync detailed updates when connectivity returns
+4. WHEN connectivity is restored, THE Mobile_AI_Interface SHALL synchronize consultation history, update cached data, and enhance previous offline responses with current information
+5. WHEN storage space is limited, THE Mobile_AI_Interface SHALL prioritize essential data and allow farmers to manage offline content based on their needs
+
+### Requirement 16: Voice Call Support System
+
+**User Story:** As a farmer without a smartphone or who prefers traditional phone calls, I want to interact with KrishiMitra through normal voice calls, so that I can access agricultural intelligence using any phone without requiring internet connectivity or app installation.
+
+#### Acceptance Criteria
+
+1. WHEN a farmer calls the KrishiMitra phone number, THE Voice_Call_System SHALL answer the call and greet the farmer in the default regional language
+2. WHEN a farmer speaks during a call, THE Voice_Call_System SHALL process speech using the same multi-agent AI system (Krishi_Sahayak, Bhoomi, Mausam, Vyapaar) and provide responses through the phone line
+3. WHEN language selection is needed, THE Voice_Call_System SHALL detect the caller's language or provide an IVR menu for language selection in multiple local languages
+4. WHEN a consultation is completed via phone call, THE Voice_Call_System SHALL sync the consultation history with the farmer's profile if they have an account, or store it anonymously for system learning
+5. WHEN call quality is poor or speech recognition fails, THE Voice_Call_System SHALL request clarification using DTMF fallback options for critical inputs
+6. WHEN multiple farmers call simultaneously, THE Voice_Call_System SHALL handle concurrent calls with appropriate queuing and estimated wait time announcements
+7. WHEN a farmer's call is related to a previous booth or mobile consultation, THE Voice_Call_System SHALL access the farmer's history and provide contextual follow-up guidance
+8. WHEN call costs are a concern, THE Voice_Call_System SHALL optimize conversation flow to minimize call duration while maintaining consultation quality
