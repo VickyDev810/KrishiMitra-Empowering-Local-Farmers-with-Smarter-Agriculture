@@ -2,11 +2,11 @@
 
 ## Introduction
 
-KrishiMitra is a solar-powered, voice-enabled AI booth designed to democratize agricultural intelligence for rural farming communities. The system combines satellite-derived environmental data with on-ground soil sensing and a multi-agent AI system to provide personalized, actionable farming guidance without requiring internet connectivity, smartphone ownership, or technical literacy.
+KrishiMitra is a distributed agricultural intelligence system designed to democratize farming guidance for rural communities. The system deploys IoT soil sensors on individual farms that communicate via LoRa to a village server, which processes data and coordinates with a central server. Farmers access personalized, actionable farming guidance through phone calls, where AI agents provide real-time recommendations based on their farm's sensor data, satellite imagery, weather patterns, and market intelligence.
 
 ## Glossary
 
-- **KrishiMitra**: The complete AI-powered farming intelligence booth system
+- **KrishiMitra**: The complete distributed AI-powered farming intelligence system
 - **Krishi_Sahayak**: The orchestrator agent that serves as the primary interface and coordination hub
 - **Bhoomi**: The soil agent specializing in soil health and nutrient management
 - **Mausam**: The climate agent expert in weather patterns and climate risk assessment
@@ -25,63 +25,63 @@ KrishiMitra is a solar-powered, voice-enabled AI booth designed to democratize a
 
 ### Requirement 1: Multi-Agent AI System
 
-**User Story:** As a farmer, I want to interact with specialized AI agents through a single interface, so that I can receive expert guidance on different aspects of farming without needing to understand the technical complexity.
+**User Story:** As a farmer, I want to interact with specialized AI agents through a phone call, so that I can receive expert guidance on different aspects of farming based on my farm's real-time sensor data without needing to understand the technical complexity.
 
 #### Acceptance Criteria
 
-1. WHEN a farmer initiates a consultation, THE Krishi_Sahayak SHALL coordinate with specialized agents based on the farmer's query
-2. WHEN soil analysis is requested, THE Krishi_Sahayak SHALL delegate to Bhoomi and integrate soil sensor data
-3. WHEN weather information is needed, THE Krishi_Sahayak SHALL consult Mausam for climate analysis and forecasting
+1. WHEN a farmer initiates a phone consultation, THE Krishi_Sahayak SHALL coordinate with specialized agents based on the farmer's query and their Sensor_ID
+2. WHEN soil analysis is requested, THE Krishi_Sahayak SHALL delegate to Bhoomi and retrieve the latest sensor data from the farmer's Farm_IoT_Sensor
+3. WHEN weather information is needed, THE Krishi_Sahayak SHALL consult Mausam for climate analysis and forecasting specific to the farmer's location
 4. WHEN market guidance is sought, THE Krishi_Sahayak SHALL engage Vyapaar for price analysis and profitability calculations
-5. WHEN multiple domains are involved, THE Krishi_Sahayak SHALL synthesize recommendations from all relevant agents into coherent advice
+5. WHEN multiple domains are involved, THE Krishi_Sahayak SHALL synthesize recommendations from all relevant agents into coherent advice based on live farm data
 
-### Requirement 2: Voice-First Interaction System
+### Requirement 2: Phone-Based Voice Interaction System
 
-**User Story:** As a farmer who may not be literate or comfortable with technology, I want to interact with the system using my voice in my local language, so that I can access agricultural intelligence without barriers.
-
-#### Acceptance Criteria
-
-1. WHEN a farmer approaches the booth, THE Voice_Interface SHALL detect their presence and initiate greeting in the configured local language
-2. WHEN a farmer speaks a query, THE Voice_Interface SHALL process speech locally without requiring internet connectivity
-3. WHEN the system responds, THE Voice_Interface SHALL synthesize speech in the same language as the farmer's input
-4. WHEN speech recognition fails, THE Voice_Interface SHALL request clarification and provide alternative input methods
-5. WHEN background noise interferes, THE Voice_Interface SHALL filter noise and adjust sensitivity automatically
-
-### Requirement 3: Real-Time Soil Analysis
-
-**User Story:** As a farmer, I want to get immediate analysis of my soil sample, so that I can make informed decisions about fertilization and crop selection during my visit.
+**User Story:** As a farmer who may not be literate or comfortable with technology, I want to call a phone number and interact with the system using my voice in my local language, so that I can access agricultural intelligence without barriers.
 
 #### Acceptance Criteria
 
-1. WHEN a soil sample is placed in the sensor array, THE Soil_Sensor_Array SHALL measure pH, NPK levels, moisture, temperature, organic carbon, and electrical conductivity within 60 seconds
-2. WHEN sensor readings are complete, THE Bhoomi SHALL analyze the data and generate soil health recommendations
-3. WHEN soil deficiencies are detected, THE Bhoomi SHALL recommend specific fertilizers and application rates
-4. WHEN soil conditions favor certain crops, THE Bhoomi SHALL suggest optimal crop varieties for the current soil state
-5. WHEN historical soil data exists for the location, THE Bhoomi SHALL compare current readings with trends and highlight changes
+1. WHEN a farmer calls the KrishiMitra phone number, THE Phone_Interface SHALL answer and greet the farmer in their local language
+2. WHEN a farmer speaks their Sensor_ID or phone number, THE Phone_Interface SHALL authenticate and retrieve their farm's sensor data
+3. WHEN a farmer speaks a query, THE Phone_Interface SHALL process speech and route to appropriate AI agents on the Central_Server
+4. WHEN the system responds, THE Phone_Interface SHALL synthesize speech in the same language as the farmer's input
+5. WHEN speech recognition fails, THE Phone_Interface SHALL request clarification and offer to repeat information
 
-### Requirement 4: Offline Operation with Edge AI
+### Requirement 3: Continuous Farm Sensor Monitoring
 
-**User Story:** As a farmer in a remote area with poor connectivity, I want the system to work completely offline, so that I can access agricultural intelligence regardless of network availability.
-
-#### Acceptance Criteria
-
-1. WHEN the booth is powered on, THE Edge_AI_Unit SHALL load all AI models and operate without internet connectivity
-2. WHEN processing farmer queries, THE Edge_AI_Unit SHALL execute all AI inference locally using cached models and data
-3. WHEN satellite data is needed, THE Edge_AI_Unit SHALL use the most recent cached satellite imagery and weather data
-4. WHEN market data is requested, THE Edge_AI_Unit SHALL provide recommendations based on locally stored price trends and patterns
-5. WHEN connectivity becomes available, THE Data_Sync_Module SHALL update cached data and sync consultation logs in the background
-
-### Requirement 5: Weather and Climate Intelligence
-
-**User Story:** As a farmer planning my cropping season, I want accurate weather forecasts and climate risk assessments, so that I can optimize planting schedules and prepare for adverse conditions.
+**User Story:** As a farmer, I want my farm's soil conditions monitored continuously by IoT sensors, so that I can receive real-time insights and alerts about my soil health without manual testing.
 
 #### Acceptance Criteria
 
-1. WHEN weather information is requested, THE Mausam SHALL provide 7-day forecasts using cached satellite and meteorological data
-2. WHEN seasonal planning is discussed, THE Mausam SHALL analyze historical climate patterns and predict seasonal trends
-3. WHEN extreme weather risks are detected, THE Mausam SHALL issue early warnings and suggest protective measures
-4. WHEN irrigation planning is needed, THE Mausam SHALL recommend optimal watering schedules based on predicted rainfall
-5. WHEN crop stress conditions are likely, THE Mausam SHALL alert farmers and suggest mitigation strategies
+1. WHEN a Farm_IoT_Sensor takes readings, IT SHALL measure pH, NPK levels, moisture, temperature, organic carbon, and electrical conductivity every 30 minutes
+2. WHEN sensor readings are captured, THE Farm_IoT_Sensor SHALL transmit data to the Village_Server via LoRa_Adapter with its unique Sensor_ID
+3. WHEN the Village_Server receives sensor data, IT SHALL store readings locally and forward to the Central_Server for AI analysis
+4. WHEN a farmer calls for consultation, THE Bhoomi SHALL analyze the latest sensor data and generate soil health recommendations
+5. WHEN soil deficiencies or anomalies are detected, THE Bhoomi SHALL proactively alert the farmer via SMS or automated call
+
+### Requirement 4: LoRa-Based Long-Range Sensor Communication
+
+**User Story:** As a farmer with sensors deployed across my farm, I want reliable data transmission to the village server over long distances without requiring internet connectivity or complex infrastructure.
+
+#### Acceptance Criteria
+
+1. WHEN a Farm_IoT_Sensor transmits data, THE LoRa_Adapter SHALL successfully communicate with the Village_Server over distances up to 10 kilometers in rural areas
+2. WHEN multiple sensors transmit simultaneously, THE LoRa_Adapter SHALL handle concurrent transmissions without data loss using collision avoidance protocols
+3. WHEN transmission fails, THE Farm_IoT_Sensor SHALL retry with exponential backoff and cache data locally until successful transmission
+4. WHEN signal strength is weak, THE LoRa_Adapter SHALL automatically adjust transmission power and data rate to maintain connectivity
+5. WHEN the Village_Server receives data, IT SHALL acknowledge receipt to the Farm_IoT_Sensor to confirm successful transmission
+
+### Requirement 5: Weather and Climate Intelligence with Live Updates
+
+**User Story:** As a farmer planning my cropping season, I want accurate weather forecasts and climate risk assessments delivered in real-time during my phone consultation, so that I can optimize planting schedules and prepare for adverse conditions.
+
+#### Acceptance Criteria
+
+1. WHEN weather information is requested during a call, THE Mausam SHALL provide 7-day forecasts using current satellite and meteorological data from the Central_Server
+2. WHEN seasonal planning is discussed, THE Mausam SHALL analyze historical climate patterns and predict seasonal trends specific to the farmer's location
+3. WHEN extreme weather risks are detected, THE Mausam SHALL proactively call or SMS farmers with early warnings and protective measures
+4. WHEN irrigation planning is needed, THE Mausam SHALL recommend optimal watering schedules based on predicted rainfall and current soil moisture from Farm_IoT_Sensor
+5. WHEN crop stress conditions are likely based on sensor data, THE Mausam SHALL alert farmers and suggest mitigation strategies
 
 ### Requirement 6: Market Intelligence and Economic Optimization
 
@@ -95,69 +95,69 @@ KrishiMitra is a solar-powered, voice-enabled AI booth designed to democratize a
 4. WHEN input cost optimization is needed, THE Vyapaar SHALL suggest cost-effective fertilizer and seed procurement strategies
 5. WHEN risk assessment is requested, THE Vyapaar SHALL evaluate market volatility and suggest diversification strategies
 
-### Requirement 7: Solar Power Management
+### Requirement 7: Distributed Solar Power Management
 
-**User Story:** As a system operator, I want the booth to operate reliably on solar power with battery backup, so that it remains functional throughout the day and during cloudy periods.
-
-#### Acceptance Criteria
-
-1. WHEN solar panels generate power, THE Booth_Controller SHALL charge batteries and power system components efficiently
-2. WHEN battery levels drop below 20%, THE Booth_Controller SHALL enter power-saving mode and reduce non-essential functions
-3. WHEN battery levels drop below 10%, THE Booth_Controller SHALL shut down gracefully and preserve critical data
-4. WHEN power is restored, THE Booth_Controller SHALL resume normal operations and restore all system functions
-5. WHEN power consumption exceeds generation for extended periods, THE Booth_Controller SHALL log power usage patterns for optimization
-
-### Requirement 8: Data Synchronization and Updates
-
-**User Story:** As a system administrator, I want the booth to synchronize data when connectivity is available, so that farmers receive the most current information and the system learns from community interactions.
+**User Story:** As a system operator, I want both the Farm_IoT_Sensors and Village_Server to operate reliably on solar power, so that the system remains functional without grid dependency.
 
 #### Acceptance Criteria
 
-1. WHEN cellular connectivity is detected, THE Data_Sync_Module SHALL upload consultation logs and sensor readings to the cloud
-2. WHEN cloud updates are available, THE Data_Sync_Module SHALL download new satellite data, weather forecasts, and market prices
-3. WHEN AI model updates are released, THE Data_Sync_Module SHALL download and install updated models during low-usage periods
-4. WHEN synchronization fails, THE Data_Sync_Module SHALL retry with exponential backoff and log sync status
-5. WHEN data conflicts occur, THE Data_Sync_Module SHALL prioritize cloud data while preserving local consultation history
+1. WHEN solar panels on Farm_IoT_Sensor generate power, THE sensor SHALL charge its battery and maintain continuous operation
+2. WHEN Farm_IoT_Sensor battery levels drop below 20%, IT SHALL reduce sampling frequency and enter power-saving mode
+3. WHEN Farm_IoT_Sensor battery levels drop below 10%, IT SHALL send a low-battery alert to the Village_Server before entering deep sleep
+4. WHEN the Village_Server solar system generates power, IT SHALL charge batteries and maintain 24/7 operation for data collection and phone call handling
+5. WHEN Village_Server battery levels are low, IT SHALL prioritize critical functions (sensor data collection, emergency calls) and defer non-essential processing
 
-### Requirement 9: Multi-Modal Output and Documentation
+### Requirement 8: Village Server to Central Server Synchronization
 
-**User Story:** As a farmer who wants to remember and share the recommendations, I want to receive advice through multiple channels including voice, visual display, and optional printed summaries.
-
-#### Acceptance Criteria
-
-1. WHEN recommendations are generated, THE Voice_Interface SHALL deliver complete advice through speech synthesis
-2. WHEN visual reinforcement is helpful, THE Touch_Display SHALL show key recommendations, charts, and diagrams
-3. WHEN farmers request documentation, THE Thermal_Printer SHALL generate printed summaries of recommendations and action items
-4. WHEN follow-up questions arise, THE Voice_Interface SHALL provide clarifications and additional details
-5. WHEN consultation is complete, THE Booth_Controller SHALL offer to print a summary and schedule follow-up reminders
-
-### Requirement 10: Community Knowledge Accumulation
-
-**User Story:** As a farming community, I want the system to learn from our collective experiences and outcomes, so that recommendations improve over time and reflect local conditions.
+**User Story:** As a system administrator, I want the Village_Server to continuously synchronize sensor data and consultation logs with the Central_Server, so that AI agents have access to real-time farm data and farmers receive the most current recommendations.
 
 #### Acceptance Criteria
 
-1. WHEN farmers report crop outcomes, THE Edge_AI_Unit SHALL record results and associate them with previous recommendations
-2. WHEN successful farming practices are identified, THE Edge_AI_Unit SHALL incorporate these patterns into future recommendations
-3. WHEN local environmental patterns emerge, THE Edge_AI_Unit SHALL adapt recommendations to reflect regional characteristics
-4. WHEN community feedback is provided, THE Edge_AI_Unit SHALL weight recommendations based on local success rates
-5. WHEN anonymized insights are valuable, THE Data_Sync_Module SHALL contribute community learnings to the broader knowledge base
+1. WHEN the Village_Server receives sensor data from Farm_IoT_Sensors, IT SHALL immediately forward data to the Central_Server via cellular/internet connectivity
+2. WHEN the Central_Server processes data, IT SHALL send back AI-generated insights, alerts, and recommendations to the Village_Server for local caching
+3. WHEN a farmer calls, THE Phone_Interface SHALL access live data from the Central_Server while using Village_Server cached data as fallback
+4. WHEN AI model updates are released, THE Data_Sync_Module SHALL download and deploy updated models to the Central_Server without service interruption
+5. WHEN synchronization fails, THE Village_Server SHALL cache data locally and retry with exponential backoff, ensuring no data loss
 
-### Requirement 11: Sensor Calibration and Maintenance
+### Requirement 9: Multi-Channel Communication and Documentation
 
-**User Story:** As a system operator, I want the sensors to maintain accuracy over time, so that farmers receive reliable soil analysis results.
+**User Story:** As a farmer who wants to remember and share the recommendations, I want to receive advice through phone calls and follow-up SMS messages with key information.
 
 #### Acceptance Criteria
 
-1. WHEN sensors are first installed, THE Soil_Sensor_Array SHALL complete initial calibration using reference standards
-2. WHEN daily operations begin, THE Soil_Sensor_Array SHALL perform self-diagnostics and report sensor health status
-3. WHEN calibration drift is detected, THE Soil_Sensor_Array SHALL alert operators and provide recalibration guidance
-4. WHEN sensor readings are inconsistent, THE Soil_Sensor_Array SHALL flag potentially faulty sensors and suggest maintenance
-5. WHEN maintenance is performed, THE Soil_Sensor_Array SHALL validate calibration and resume normal operation
+1. WHEN recommendations are generated during a call, THE Phone_Interface SHALL deliver complete advice through speech synthesis in the farmer's local language
+2. WHEN the consultation is complete, THE Phone_Interface SHALL offer to send an SMS summary with key recommendations and action items
+3. WHEN farmers request documentation, THE Central_Server SHALL send a detailed SMS with recommendations, sensor readings, and follow-up actions
+4. WHEN follow-up questions arise, THE Phone_Interface SHALL provide clarifications and additional details based on the farmer's Sensor_ID context
+5. WHEN critical alerts are generated, THE Central_Server SHALL proactively send SMS notifications and offer callback options for detailed consultation
 
-### Requirement 12: Security and Data Privacy
+### Requirement 10: Community Knowledge Accumulation and Learning
 
-**User Story:** As a farmer sharing personal farming information, I want my data to be protected and used only for providing agricultural guidance, so that my privacy is maintained.
+**User Story:** As a farming community, I want the system to learn from our collective sensor data and outcomes, so that recommendations improve over time and reflect local conditions.
+
+#### Acceptance Criteria
+
+1. WHEN farmers report crop outcomes via phone, THE Central_Server SHALL record results and associate them with historical sensor data and previous recommendations
+2. WHEN successful farming practices are identified across multiple farms, THE Central_Server SHALL incorporate these patterns into future recommendations
+3. WHEN local environmental patterns emerge from aggregated sensor data, THE Central_Server SHALL adapt recommendations to reflect regional characteristics
+4. WHEN community feedback is provided, THE Central_Server SHALL weight recommendations based on local success rates and sensor-validated outcomes
+5. WHEN anonymized insights are valuable, THE Central_Server SHALL contribute community learnings to the broader knowledge base while preserving farmer privacy
+
+### Requirement 11: Distributed Sensor Calibration and Remote Maintenance
+
+**User Story:** As a system operator, I want the distributed Farm_IoT_Sensors to maintain accuracy over time with minimal on-site maintenance, so that farmers receive reliable soil analysis results.
+
+#### Acceptance Criteria
+
+1. WHEN Farm_IoT_Sensors are first deployed, THEY SHALL complete initial calibration using reference standards and register with the Village_Server using their unique Sensor_ID
+2. WHEN daily operations begin, EACH Farm_IoT_Sensor SHALL perform self-diagnostics and report sensor health status to the Village_Server
+3. WHEN calibration drift is detected through statistical analysis, THE Village_Server SHALL alert operators and flag the specific Sensor_ID for recalibration
+4. WHEN sensor readings are inconsistent or anomalous, THE Central_Server SHALL flag potentially faulty sensors and dispatch maintenance alerts with the Sensor_ID and location
+5. WHEN maintenance is performed, THE Farm_IoT_Sensor SHALL validate calibration, update its status, and resume normal operation with confirmation to the Village_Server
+
+### Requirement 12: Security and Data Privacy in Distributed System
+
+**User Story:** As a farmer sharing personal farming information and sensor data, I want my data to be protected across the distributed system and used only for providing agricultural guidance, so that my privacy is maintained.
 
 #### Acceptance Criteria
 

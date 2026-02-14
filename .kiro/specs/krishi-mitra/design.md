@@ -1,8 +1,8 @@
-# Design Document: KrishiMitra - Solar-Powered AI Agricultural Intelligence Booth
+# Design Document: KrishiMitra - Distributed AI Agricultural Intelligence System
 
 ## Overview
 
-KrishiMitra is a solar-powered, voice-enabled AI booth that provides personalized agricultural intelligence to rural farming communities. The system operates completely offline using edge AI, combining real-time soil analysis, weather intelligence, and market insights through a multi-agent architecture accessible via voice interaction in local languages.
+KrishiMitra is a distributed agricultural intelligence system that provides personalized farming guidance to rural communities through phone-based voice interaction. The system deploys IoT soil sensors on individual farms that communicate via LoRa to village servers, which aggregate data and synchronize with a central server running AI agents. Farmers access real-time recommendations by calling a phone number and speaking with AI agents in their local language, receiving guidance based on their farm's sensor data, weather patterns, and market intelligence.
 
 ## Architecture
 
@@ -74,145 +74,385 @@ KrishiMitra is a solar-powered, voice-enabled AI booth that provides personalize
 
 ## Component Design
 
-### 1. Multi-Agent AI System
+### 1. Farm IoT Sensor
 
-#### Krishi_Sahayak (Orchestrator Agent)
+#### Hardware Specification
+- **Sensor Array**:
+  - pH Sensor: Soil acidity/alkalinity measurement (±0.2 pH units accuracy)
+  - NPK Sensor: Nitrogen, Phosphorus, Potassium levels (±5% accuracy)
+  - Moisture Sensor: Soil water content (volumetric percentage)
+  - Temperature Sensor: Soil temperature monitoring (±0.5°C accuracy)
+  - Organic Carbon Sensor: Soil organic matter assessment
+  - Electrical Conductivity Sensor: Soil salinity measurement
+- **Microcontroller**: Low-power MCU (e.g., STM32L series, ESP32 in deep sleep mode)
+- **LoRa Module**: SX1276/SX1278 transceiver for long-range communication
+- **Power System**: 
+  - 20W solar panel
+  - 12V 20Ah lithium-ion battery
+  - MPPT charge controller
+  - Power management IC for sleep modes
+- **Enclosure**: Weather-resistant IP67 rated housing
+
+#### Sensor Operation Logic
+```
+Every 30 minutes:
+  1. Wake from deep sleep
+  2. Power up sensor array
+  3. Take readings from all sensors (2-3 minutes stabilization)
+  4. Validate readings (cross-sensor consistency check)
+  5. Package data with Sensor_ID and timestamp
+  6. Transmit via LoRa to Village_Server
+  7. Wait for acknowledgment (retry up to 3 times if no ACK)
+  8. Return to deep sleep
+
+Power Management:
+  Battery > 80%: Normal operation (30-minute intervals)
+  Battery 20-80%: Normal operation
+  Battery 10-20%: Reduced sampling (60-minute intervals)
+  Battery < 10%: Send low-battery alert, enter deep sleep until recharged
+```
+
+#### Data Transmission Protocol
+- **Packet Format**: 
+  ```
+  [Sensor_ID (4 bytes)] [Timestamp (4 bytes)] [pH (2 bytes)] [N (2 bytes)] 
+  [P (2 bytes)] [K (2 bytes)] [Moisture (2 bytes)] [Temp (2 bytes)] 
+  [OC (2 bytes)] [EC (2 bytes)] [Battery (1 byte)] [Checksum (2 bytes)]
+  ```
+- **Encryption**: AES-128 encryption for data security
+- **Collision Avoidance**: Random backoff on transmission failure
+- **Acknowledgment**: Wait for ACK from Village_Server before sleeping
+
+#### Design Rationale
+Low-power design with deep sleep modes enables months of operation on battery backup. LoRa's long range eliminates need for dense infrastructure. Sensor redundancy and validation ensure data quality.
+
+### 2. Village Server
+
+#### Hardware Specification
+- **Computing Unit**: Raspberry Pi 4 (4GB) or equivalent SBC
+- **LoRa Gateway**: RAK7244 or similar multi-channel LoRa concentrator
+- **Storage**: 128GB SD card + 256GB SSD for data caching
+- **Connectivity**: 
+  - 4G/LTE modem for cellular connectivity
+  - WiFi capability for local networks
+- **Power System**:
+  - 200W solar panel array
+  - 12V 100Ah lithium-ion battery bank
+  - MPPT charge controller
+  - UPS functionality for continuous operation
+- **Enclosure**: Weather-resistant outdoor cabinet with ventilation
+
+#### Core Functions
+
+**1. LoRa Gateway Management**
+- Listen on multiple LoRa channels simultaneously
+- Receive sensor data from up to 100 Farm_IoT_Sensors
+- Send acknowledgments to sensors
+- Handle collision detection and retry coordination
+
+**2. Local Data Storage**
+- SQLite database for sensor readings
+- 30-day rolling cache of sensor data
+- Consultation logs and farmer interaction history
+- System health metrics and diagnostics
+
+**3. Data Synchronization**
+```
+Sync Strategy:
+  Priority 1 (Immediate): New sensor readings, critical alerts
+  Priority 2 (Hourly): Consultation logs, system health
+  Priority 3 (Daily): Historical data, analytics
+  
+  When connectivity available:
+    - Upload queued data to Central_Server (priority order)
+    - Download AI-generated insights and recommendations
+    - Download model updates and system patches
+    - Sync time with NTP servers
+  
+  When connectivity lost:
+    - Cache all data locally
+    - Continue sensor data collection
+    - Use cached recommendations for phone consultations
+    - Retry connection with exponential backoff
+```
+
+**4. Power Management**
+```
+Battery Level > 80%: Full operation
+Battery Level 20-80%: Normal operation
+Battery Level 10-20%: 
+  - Reduce sync frequency
+  - Prioritize sensor data collection
+  - Defer non-critical processing
+Battery Level < 10%:
+  - Emergency mode: sensor collection only
+  - Disable sync until battery > 20%
+```
+
+#### Design Rationale
+Village servers act as resilient edge nodes that maintain functionality even when central connectivity is lost. Local caching ensures farmers can still receive basic recommendations during outages. Solar power with large battery capacity provides multi-day autonomy.
+
+### 3. Central Server (Cloud Infrastructure)
+
+#### Infrastructure Architecture
+- **Deployment**: Cloud-based (AWS/Azure/GCP) with regional redundancy
+- **Compute**: Auto-scaling container instances for AI workloads
+- **Storage**: 
+  - Time-series database for sensor data (InfluxDB/TimescaleDB)
+  - Document database for consultation logs (MongoDB)
+  - Object storage for satellite imagery and models (S3/Blob Storage)
+- **Telephony**: Integration with telecom provider APIs (Twilio/Exotel)
+- **SMS Gateway**: Bulk SMS service for notifications
+
+#### Multi-Agent AI System
+
+**Krishi_Sahayak (Orchestrator Agent)**
 - **Purpose**: Primary interface and coordination hub
 - **Responsibilities**:
   - Natural language understanding and intent classification
   - Agent coordination and workflow management
   - Response synthesis and coherence
   - Session management and context maintenance
-- **Technology**: Local LLM with agricultural domain fine-tuning
-- **Input**: Voice queries in local languages
+  - Farmer authentication via Sensor_ID or phone number
+- **Technology**: 
+  - LLM fine-tuned for agricultural domain (GPT-based or open-source alternative)
+  - Multi-language support (Hindi, Tamil, Telugu, Bengali, etc.)
+  - Context window management for conversation history
+- **Input**: Voice queries transcribed to text, Sensor_ID, farmer context
 - **Output**: Coordinated responses from specialized agents
 
-#### Bhoomi (Soil Agent)
+**Bhoomi (Soil Agent)**
 - **Purpose**: Soil health analysis and nutrient management
 - **Responsibilities**:
   - Real-time soil sensor data interpretation
-  - Soil health assessment and recommendations
+  - Soil health assessment and trend analysis
   - Fertilizer recommendations with application rates
   - Crop suitability analysis based on soil conditions
-- **Technology**: Specialized ML models for soil analysis
-- **Input**: Soil sensor readings, historical soil data
-- **Output**: Soil health reports, fertilization plans
+  - Proactive alerts for soil deficiencies or anomalies
+- **Technology**: 
+  - Specialized ML models for soil analysis (regression, classification)
+  - Time-series analysis for trend detection
+  - Rule-based expert system for fertilizer recommendations
+- **Input**: Latest sensor readings from farmer's Sensor_ID, historical soil data
+- **Output**: Soil health reports, fertilization plans, alerts
 
-#### Mausam (Climate Agent)
+**Mausam (Climate Agent)**
 - **Purpose**: Weather forecasting and climate risk assessment
 - **Responsibilities**:
-  - Weather pattern analysis and forecasting
+  - Weather pattern analysis and 7-day forecasting
   - Climate risk assessment and early warnings
   - Irrigation scheduling recommendations
   - Seasonal planning guidance
-- **Technology**: Weather prediction models, satellite data analysis
-- **Input**: Cached satellite data, meteorological patterns
-- **Output**: Weather forecasts, climate advisories
+  - Proactive extreme weather alerts
+- **Technology**: 
+  - Integration with meteorological APIs (IMD, OpenWeather)
+  - Satellite data analysis for regional patterns
+  - Time-series forecasting models (LSTM, Prophet)
+  - Geospatial analysis for location-specific predictions
+- **Input**: Farmer location, current soil moisture from sensors, historical weather
+- **Output**: Weather forecasts, climate advisories, irrigation schedules
 
-#### Vyapaar (Market Agent)
+**Vyapaar (Market Agent)**
 - **Purpose**: Market intelligence and economic optimization
 - **Responsibilities**:
   - Market price analysis and profitability projections
   - Government scheme information and eligibility
   - Optimal timing recommendations for planting/harvesting
   - Input cost optimization strategies
-- **Technology**: Economic modeling, price prediction algorithms
-- **Input**: Cached market data, government policy information
-- **Output**: Economic recommendations, profitability analysis
+  - Risk assessment and diversification advice
+- **Technology**: 
+  - Price prediction models (time-series, regression)
+  - Economic optimization algorithms
+  - Government policy database and matching engine
+- **Input**: Crop types, farm size, market price data, government schemes
+- **Output**: Economic recommendations, profitability analysis, scheme eligibility
 
-### 2. Voice Interface System
+#### Agent Coordination Flow
+```
+Farmer calls → Phone_Interface answers → Speech recognition
+  ↓
+Krishi_Sahayak receives query + Sensor_ID
+  ↓
+Intent classification: Soil? Weather? Market? Multiple?
+  ↓
+Parallel agent invocation:
+  - Bhoomi: Fetch latest sensor data, analyze soil health
+  - Mausam: Get weather forecast for farmer's location
+  - Vyapaar: Analyze market conditions for relevant crops
+  ↓
+Krishi_Sahayak synthesizes responses into coherent advice
+  ↓
+Speech synthesis → Phone_Interface delivers response
+  ↓
+Optional: Generate SMS summary and send to farmer
+```
 
-#### Speech Recognition
-- **Technology**: Offline ASR models for local languages (Hindi, regional languages)
+#### Design Rationale
+Centralized AI processing leverages powerful compute resources for complex analysis while maintaining distributed data collection. Multi-agent architecture allows specialized expertise and parallel processing for faster responses.
+
+### 4. Phone Interface System
+
+#### Telephony Integration
+- **Technology**: Cloud telephony platform (Twilio, Exotel, or local telecom API)
 - **Features**:
+  - Inbound call handling with IVR (Interactive Voice Response)
+  - Call routing to AI agent system
+  - Call recording for quality and training
+  - Concurrent call handling (scalable based on demand)
+  - Toll-free or local number for farmer access
+
+#### Speech Recognition (ASR)
+- **Technology**: 
+  - Cloud-based ASR (Google Speech-to-Text, Azure Speech, or open-source Whisper)
+  - Multi-language support for Indian languages
+  - Acoustic models trained on rural accents and agricultural terminology
+- **Features**:
+  - Real-time streaming recognition
   - Noise filtering and automatic gain control
-  - Multi-language detection and switching
   - Confidence scoring and error handling
-- **Performance**: <2 second response time, >90% accuracy in quiet conditions
+  - Language detection and switching
+- **Performance Target**: <2 second latency, >85% accuracy
 
-#### Speech Synthesis
-- **Technology**: Neural TTS models for natural-sounding local language output
+#### Speech Synthesis (TTS)
+- **Technology**: 
+  - Neural TTS for natural-sounding output (Google TTS, Azure TTS, or Coqui)
+  - Local language voice models
+  - Emotional tone adaptation
 - **Features**:
-  - Emotional tone adaptation based on content
   - Speed and volume adjustment
   - Pronunciation optimization for agricultural terms
+  - SSML support for emphasis and pauses
+- **Performance Target**: Natural-sounding, <1 second generation time
 
-#### Design Rationale
-Local language support is critical for adoption in rural communities. Offline processing ensures consistent performance regardless of connectivity.
-
-### 3. Soil Sensor Array
-
-#### Sensor Configuration
-- **pH Sensor**: Soil acidity/alkalinity measurement
-- **NPK Sensor**: Nitrogen, Phosphorus, Potassium levels
-- **Moisture Sensor**: Soil water content
-- **Temperature Sensor**: Soil temperature monitoring
-- **Organic Carbon Sensor**: Soil organic matter assessment
-- **Electrical Conductivity Sensor**: Soil salinity measurement
-
-#### Data Processing Pipeline
-1. **Sensor Reading**: Simultaneous measurement from all sensors
-2. **Calibration**: Real-time calibration adjustment
-3. **Validation**: Cross-sensor consistency checking
-4. **Analysis**: ML-based soil health assessment
-5. **Recommendation**: Actionable advice generation
-
-#### Design Rationale
-Multiple sensors provide comprehensive soil analysis. Real-time processing enables immediate feedback during farmer visits.
-
-### 4. Edge AI Unit
-
-#### Hardware Specification
-- **Primary Option**: NVIDIA Jetson Nano (4GB)
-- **Alternative**: Raspberry Pi 4 (8GB) with Coral TPU
-- **Storage**: 256GB SSD for model storage and data caching
-- **Memory**: Sufficient for concurrent AI model execution
-
-#### AI Model Architecture
-- **Language Models**: Quantized transformer models for local language processing
-- **Soil Analysis Models**: Specialized regression models for sensor data interpretation
-- **Weather Models**: Time-series forecasting models for climate prediction
-- **Market Models**: Economic prediction models for price forecasting
-
-#### Design Rationale
-Edge computing ensures privacy, reduces latency, and enables offline operation. Model quantization balances accuracy with computational constraints.
-
-### 5. Power Management System
-
-#### Solar Power Configuration
-- **Solar Panels**: 400W capacity with MPPT charge controller
-- **Battery Bank**: 200Ah lithium-ion batteries
-- **Power Budget**: 
-  - Normal Operation: 150W average
-  - Power Saving Mode: 50W average
-  - Standby Mode: 10W average
-
-#### Power Management Logic
+#### Call Flow
 ```
-Battery Level > 80%: Full operation mode
-Battery Level 20-80%: Normal operation mode
-Battery Level 10-20%: Power saving mode (reduced AI processing)
-Battery Level < 10%: Graceful shutdown with data preservation
+1. Farmer dials KrishiMitra number
+2. IVR greets in default language (Hindi)
+3. Language selection prompt (press 1 for Hindi, 2 for Tamil, etc.)
+4. Authentication: "Please speak your sensor ID or phone number"
+5. ASR transcribes → Lookup farmer in database
+6. Welcome message: "Hello [Farmer Name], how can I help you today?"
+7. Farmer speaks query
+8. ASR transcribes → Send to Krishi_Sahayak
+9. AI processing (5-15 seconds)
+10. TTS synthesizes response → Play to farmer
+11. Follow-up prompt: "Do you have any other questions?"
+12. If yes, repeat from step 7
+13. If no: "Would you like an SMS summary?"
+14. If yes, send SMS with key recommendations
+15. Thank you message and call end
 ```
 
 #### Design Rationale
-Solar power ensures energy independence in rural areas. Tiered power management maintains core functionality during extended cloudy periods.
+Phone-based interface eliminates need for smartphones or internet access. Voice interaction removes literacy barriers. Cloud telephony provides scalability and reliability.
+
+### 5. SMS Notification System
+
+#### Features
+- **Consultation Summaries**: Key recommendations and action items after phone call
+- **Proactive Alerts**: Soil deficiencies, extreme weather warnings, market opportunities
+- **Reminders**: Follow-up actions, seasonal planning milestones
+- **Multi-language**: SMS in farmer's preferred language
+
+#### Message Templates
+```
+Consultation Summary:
+"KrishiMitra: Your soil analysis shows low nitrogen (45 ppm). 
+Recommendation: Apply 50kg urea per acre. Weather: Rain expected 
+in 3 days, delay application. Call 1800-XXX-XXXX for details."
+
+Weather Alert:
+"KrishiMitra ALERT: Heavy rain predicted tomorrow. Secure crops 
+and avoid fertilizer application. Call for guidance."
+
+Market Update:
+"KrishiMitra: Tomato prices up 15% this week. Good time to harvest 
+if ready. Call for market analysis."
+```
+
+#### Design Rationale
+SMS provides persistent reference for farmers and enables proactive outreach. Text messages work on any phone and can be shared with family members.
 
 ### 6. Data Synchronization Module
 
-#### Connectivity Options
-- **Primary**: 4G/LTE cellular modem
-- **Secondary**: WiFi capability for local networks
-- **Fallback**: Satellite connectivity (future enhancement)
+#### Synchronization Architecture
+- **Protocol**: HTTPS REST APIs with JSON payloads
+- **Authentication**: API keys + JWT tokens for secure communication
+- **Compression**: Gzip compression for bandwidth efficiency
+- **Retry Logic**: Exponential backoff with jitter
 
-#### Synchronization Strategy
-- **Upload Priority**: Consultation logs, sensor readings, system health
-- **Download Priority**: Weather updates, market prices, model updates
-- **Scheduling**: Sync during low-usage hours (early morning)
-- **Conflict Resolution**: Cloud data takes precedence, local history preserved
+#### Data Flow
+
+**Village Server → Central Server (Upload)**
+```
+Priority Queue System:
+  P1 (Immediate): 
+    - New sensor readings (every 30 min from each sensor)
+    - Critical alerts (low battery, sensor malfunction)
+  P2 (Hourly):
+    - Consultation logs
+    - System health metrics
+  P3 (Daily):
+    - Historical data backfill
+    - Analytics and aggregations
+
+Upload Process:
+  1. Check connectivity
+  2. Dequeue highest priority items
+  3. Batch into efficient payloads (max 1MB per request)
+  4. POST to Central_Server API endpoint
+  5. Verify response and mark as synced
+  6. If failure, re-queue with incremented retry count
+  7. Repeat until queue empty or connectivity lost
+```
+
+**Central Server → Village Server (Download)**
+```
+Download Types:
+  - AI-generated insights and recommendations (cached for offline use)
+  - Weather forecasts and satellite data updates
+  - Market price updates
+  - Model updates and system patches
+  - Configuration changes
+
+Download Process:
+  1. Village_Server polls Central_Server for updates
+  2. Central_Server returns delta since last sync
+  3. Village_Server downloads and validates data
+  4. Update local cache and databases
+  5. Acknowledge successful sync
+```
+
+#### Conflict Resolution
+- **Sensor Data**: Central server is source of truth after validation
+- **Consultation Logs**: Append-only, no conflicts
+- **Configuration**: Central server takes precedence
+- **Cached Data**: Timestamp-based, newer data wins
 
 #### Design Rationale
-Opportunistic synchronization maximizes data freshness while maintaining offline capability. Priority-based sync ensures critical updates are received first.
+Priority-based sync ensures critical data (sensor readings, alerts) is transmitted first. Batching and compression optimize bandwidth usage. Local caching enables offline operation during connectivity outages.
+
+## User Experience Design
+
+### Phone Consultation Flow
+
+1. **Call Initiation**: Farmer dials KrishiMitra toll-free number from any phone
+2. **Language Selection**: IVR prompts for language preference (Hindi, Tamil, Telugu, etc.)
+3. **Authentication**: System asks farmer to speak their Sensor_ID or registered phone number
+4. **Farmer Lookup**: System retrieves farmer profile and latest sensor data from their farm
+5. **Welcome & Context**: Personalized greeting with farm status summary
+6. **Query Input**: Farmer speaks their question or concern in natural language
+7. **AI Processing**: 
+   - Krishi_Sahayak classifies intent and determines required agents
+   - Relevant agents (Bhoomi, Mausam, Vyapaar) process query in parallel
+   - Agents access latest sensor data, weather forecasts, market prices
+8. **Response Delivery**: Coordinated response delivered via natural speech synthesis
+9. **Clarification**: System offers to repeat or clarify any information
+10. **Follow-up**: "Do you have any other questions?"
+11. **SMS Summary**: "Would you like me to send an SMS with these recommendations?"
+12. **Closing**: Thank you message and reminder to call anytime
+
+### Example Consultation Scenarios
 
 ### 7. Mobile Application System
 
@@ -733,7 +973,7 @@ Unified Farmer Profile with Complete History
    - Thank you and goodbye message
    - Call logged and synced to farmer profile
 
-### Multi-Modal Output Strategy
+### Multi-Channel Communication Strategy
 
 #### Voice Output (Primary - All Channels)
 - Complete recommendations delivered through speech
@@ -770,7 +1010,50 @@ Unified Farmer Profile with Complete History
 
 ## Data Management
 
-### Local Data Storage
+### Distributed Data Storage Architecture
+
+#### Farm IoT Sensor (Local Storage)
+- **Capacity**: 4KB EEPROM or 32KB flash memory
+- **Data Stored**:
+  - Last 48 hours of sensor readings (for retry on transmission failure)
+  - Sensor calibration parameters
+  - Sensor_ID and configuration
+- **Retention**: Rolling buffer, oldest data overwritten when full
+
+#### Village Server (Edge Storage)
+- **Capacity**: 256GB SSD
+- **Data Stored**:
+  - 30-day rolling cache of all sensor readings from local farms
+  - Consultation logs and farmer interaction history
+  - Cached AI recommendations and insights
+  - Weather forecasts and satellite imagery (7-day cache)
+  - Market price data (6-month history)
+  - System health metrics and diagnostics
+- **Database**: SQLite for structured data, file system for cached content
+- **Retention**: 
+  - Sensor data: 30 days local, then archived to Central_Server
+  - Consultation logs: 90 days local, then archived
+  - Cached content: Refreshed daily when connectivity available
+
+#### Central Server (Cloud Storage)
+- **Capacity**: Scalable cloud storage (TB-scale)
+- **Data Stored**:
+  - Complete historical sensor data from all farms (time-series database)
+  - All consultation logs and farmer interactions (document database)
+  - Satellite imagery and weather data (object storage)
+  - Market price history and government scheme database
+  - AI model weights and training data
+  - Community learning and aggregated insights
+- **Database Technologies**:
+  - Time-series: InfluxDB or TimescaleDB for sensor data
+  - Document: MongoDB for consultation logs and farmer profiles
+  - Relational: PostgreSQL for structured data (farmers, sensors, villages)
+  - Object: S3/Blob Storage for large files (satellite imagery, models)
+- **Retention**: 
+  - Sensor data: Indefinite (for trend analysis and community learning)
+  - Consultation logs: 5 years (for outcome tracking)
+  - Satellite imagery: 2 years rolling
+  - Market data: 10 years (for price prediction models)
 
 #### Booth Cached Data Types
 - **Satellite Imagery**: 30-day rolling cache of regional satellite data
